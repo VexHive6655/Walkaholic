@@ -1,0 +1,87 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page">
+
+  <view class="card">
+    <view class="title">我的账号</view>
+    <view class="sub">第一次打开就会用微信身份自动建号，不需要点授权。</view>
+
+    <view class="avatar-row">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="avatar" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
+        <view class="avatar empty" wx:else>点击<br/>选头像</view>
+      </button>
+      <view class="avatar-tip">用微信头像或从相册选一张</view>
+    </view>
+
+    <view class="field">
+      <text class="label">昵称</text>
+      <input
+        class="input"
+        type="nickname"
+        value="{{nickName}}"
+        placeholder="填个昵称"
+        placeholder-class="ph"
+        bindinput="onNickInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">身份</text>
+      <text class="value {{openid ? 'ok' : ''}}">{{openid ? '已建号' : '未建号'}}</text>
+    </view>
+
+    <view class="field" wx:if="{{openid}}">
+      <text class="label">OPENID</text>
+      <text class="value mono">{{openid}}</text>
+    </view>
+
+    <view class="msg" wx:if="{{msg}}">{{msg}}</view>
+
+    <button class="btn primary" loading="{{saving}}" bindtap="onSave">保存资料</button>
+    <button class="btn ghost" bindtap="onBack">返回</button>
+  </view>
+
+  <!-- 进度云存档 -->
+  <view class="card">
+    <view class="title">进度云存档</view>
+    <view class="sub">冒险进度按你的微信身份存在云端。换手机或清缓存后，重新登录会自动拉回来。</view>
+
+    <view class="field">
+      <text class="label">状态</text>
+      <text class="value {{syncPending ? 'warn' : 'ok'}}">{{syncText}}</text>
+    </view>
+    <view class="field" wx:if="{{syncRevision}}">
+      <text class="label">云端版本</text>
+      <text class="value mono">rev {{syncRevision}}</text>
+    </view>
+
+    <button class="btn" loading="{{syncing}}" bindtap="onSyncNow">立即同步</button>
+    <view class="hint">每次同步步数、完成任务、换背景都会自动上传，不用手动点。</view>
+  </view>
+
+  <!-- 环境自检 -->
+  <view class="card">
+    <view class="title">环境自检</view>
+    <view class="sub">步数同步需要「微信运动授权 + 云函数已部署」。点下面的按钮逐项检查。</view>
+
+    <button class="btn ghost" loading="{{diagnosing}}" disabled="{{diagnosing}}" bindtap="onRunDoctor">
+      {{diagnosing ? '检查中…' : '开始自检'}}
+    </button>
+
+    <view class="diag-list" wx:if="{{diagItems.length}}">
+      <view class="diag-row" wx:for="{{diagItems}}" wx:for-item="it" wx:key="name">
+        <text class="diag-dot {{it.level}}">{{it.level === 'ok' ? '✓' : (it.level === 'warn' ? '·' : '✗')}}</text>
+        <view class="diag-main">
+          <text class="diag-name">{{it.name}}</text>
+          <text class="diag-detail">{{it.detail}}</text>
+          <text class="diag-hint" wx:if="{{!it.ok && it.hint}}">{{it.hint}}</text>
+        </view>
+      </view>
+      <view class="diag-sum {{diagOk ? 'ok' : 'bad'}}">{{diagSummary}}</view>
+    </view>
+  </view>
+
+  <view class="foot">头像和昵称只用于在「{{brand}}」里显示，不会分享给其他人。</view>
+</view>
+
+

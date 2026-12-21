@@ -1,0 +1,202 @@
+/* pages/spots/spots.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 20rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+/* ---------- 头部 ---------- */
+.head {
+  padding: 6rpx 6rpx 20rpx;
+}
+
+.title {
+  font-size: 40rpx;
+  color: #d4af37;
+  letter-spacing: 4rpx;
+}
+
+.sub {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #a89f91;
+}
+
+.hero-tag {
+  margin-left: 12rpx;
+  padding: 2rpx 10rpx;
+  font-size: 24rpx;
+  border: 2rpx solid #6e4e2e;
+  color: #d4af37;
+}
+
+.bg-line {
+  margin-top: 12rpx;
+  padding: 8rpx 12rpx;
+  font-size: 26rpx;
+  color: #e6d5b8;
+  background: #1a1615;
+  border-left: 6rpx solid #d4af37;
+}
+
+/* ---------- 图鉴网格 ---------- */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8rpx;
+}
+
+.cell {
+  position: relative;
+  width: calc(25% - 12rpx);
+  height: 150rpx;
+  margin: 0 12rpx 12rpx 0;
+  padding: 10rpx 6rpx;
+  background: #0f0d0c;
+  border: 3rpx solid #2e2621;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell:nth-child(4n) {
+  margin-right: 0;
+}
+
+.cell.on {
+  background: #1a1615;
+  border-color: #4a3d33;
+}
+
+.cell.hero.on {
+  border-color: #8c6239;
+}
+
+.cell.current {
+  border-color: #d4af37;
+  box-shadow: inset 0 0 10rpx rgba(212, 175, 55, 0.35);
+}
+
+.cell.lock {
+  opacity: 0.42;
+}
+
+.idx {
+  font-size: 24rpx;
+  color: #6f6559;
+}
+
+.cname {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.3;
+  text-align: center;
+  color: #cbbfa6;
+  overflow: hidden;
+}
+
+.cell.lock .cname {
+  color: #6f6559;
+}
+
+.flag {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #d4af37;
+}
+
+.dot {
+  position: absolute;
+  top: 6rpx;
+  right: 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #5cd67d;
+}
+
+.note {
+  margin-top: 12rpx;
+  padding: 0 6rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #5c4d40;
+}
+
+/* ---------- 解说弹窗 ---------- */
+.modal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50rpx;
+  z-index: 100;
+}
+
+.box {
+  width: 100%;
+  padding: 30rpx 28rpx;
+  background: #211c19;
+  border: 4rpx solid #d4af37;
+}
+
+.mtitle {
+  font-size: 30rpx;
+  color: #d4af37;
+  line-height: 1.5;
+}
+
+.mdesc {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.75;
+  color: #f4e8c1;
+}
+
+.mnote {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.mnote.on {
+  color: #5cd67d;
+}
+
+.mbtn {
+  margin-top: 18rpx;
+  width: 100%;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 26rpx;
+  font-family: inherit;
+  background: #2e2621;
+  color: #f4e8c1;
+  border: 3rpx solid #5c4d40;
+  border-radius: 0;
+}
+
+.mbtn.primary {
+  background: #2e6f40;
+  border-color: #5cd67d;
+  color: #ffffff;
+}
+
+.mbtn::after {
+  border: none;
+}
+
+
+

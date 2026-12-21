@@ -1,0 +1,142 @@
+<!-- pages/game/game.wxml -->
+<view class="game">
+
+  <!-- 体验模式提示条 -->
+  <view class="demo-bar" wx:if="{{demo}}" bindtap="onExitDemo">
+    <text class="demo-tag">体验模式</text>
+    <text class="demo-text">演示数据 · 点此退出</text>
+  </view>
+
+  <!-- 三个独立任务的切换（当前没走完的不能切） -->
+  <view class="worlds">
+    <view
+      class="wtab {{it.isActive ? 'on' : ''}} {{it.completed ? 'done' : ''}}"
+      wx:for="{{worlds}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-id="{{it.id}}"
+      bindtap="onWorldTap"
+    >{{it.name}}<text class="wtick" wx:if="{{it.completed}}">✓</text></view>
+  </view>
+
+  <!-- 顶部 HUD -->
+  <view class="hud">
+    <view class="badge">DAY {{day}} / {{totalDays}}</view>
+    <view class="hud-right">
+      <view class="codex" bindtap="goSpots">图鉴 {{heroCount}}/{{heroTotal}}</view>
+      <view class="codex" bindtap="goQuest">支线 {{questDone}}/{{questTotal}}</view>
+      <view class="codex" bindtap="goColor">色谱</view>
+      <view class="codex" bindtap="goTrial">试炼</view>
+      <view class="eff">效率 <text class="eff-val {{effHigh ? 'up' : ''}}">{{effText}}</text></view>
+    </view>
+  </view>
+
+  <!-- 像素场景（场景名直接画在 canvas 里，避免原生组件遮挡） -->
+  <view class="stage">
+    <canvas type="2d" id="stage" class="canvas" bindtap="onGesture"></canvas>
+  </view>
+  <view class="gesture" bindtap="onGesture" role="button">◆ 点按画面互动　·　下一动作：{{nextAction || '挥手'}}</view>
+  <view class="weather-row" bindtap="onWeatherTap" role="button">
+    <text class="weather-label">天象</text>
+    <text class="weather-name">{{weatherName}}</text>
+    <text class="weather-tip">点按切换 · 支线/委托解锁</text>
+  </view>
+
+  <view class="road-talk" wx:if="{{partyName}}"><text>{{partyName}}</text>　{{partyGear}} · {{roadTalk ? '交流中' : '同行中'}}</view>
+  <!-- 剧情字幕：随节点内进度分三幕推进（文案取自该站原文） -->
+  <view class="story">
+    <view class="story-head">
+      <text class="node-name">{{nodeName}}</text>
+      <text class="theme-name">{{themeName}}</text>
+    </view>
+    <view class="story-text">{{storyText}}</view>
+  </view>
+
+  <!-- 任务完成横幅 -->
+  <view class="done-banner" wx:if="{{completed}}">
+    <view class="done-title">★ 任务完成 ★</view>
+    <view class="done-sub">{{themeName}} · 30 天全部走完</view>
+    <button class="btn done-btn" bindtap="goTasks">选择下一个任务</button>
+  </view>
+
+  <!-- 待解锁景点：需要完成计时 + 拍照打卡 -->
+  <view class="walk-card" wx:if="{{pendingWalk}}">
+    <view class="wk-top">
+      <text class="wk-title">待解锁 · {{pendingWalk.name}}</text>
+      <text class="wk-tag">{{walkTag}}</text>
+    </view>
+    <view class="wk-sub">第 {{pendingWalk.day}} 天 · {{pendingWalk.task.title}}</view>
+    <button class="btn advance" bindtap="goWalk">{{walkActive ? '继续打卡' : '去做打卡任务'}}</button>
+  </view>
+
+  <!-- 章节进度 -->
+  <view class="panel">
+    <view class="prow">
+      <text>章节进度 {{intoNode}} / 10,000</text>
+      <text class="pstatus {{completed ? 'done' : ''}}">{{statusText}}</text>
+    </view>
+    <view class="bar">
+      <view class="fill" style="width:{{nodePercent}}%"></view>
+    </view>
+    <view class="prow sub">
+      <text>累计 {{creditText}} 步</text>
+      <text>{{nextText}}</text>
+    </view>
+  </view>
+
+  <!-- 装备 / 伙伴 -->
+  <view class="inv">
+    <view class="sec">装备栏<text class="sec-tip">（点按看效果 · 可同时佩戴展示）</text></view>
+    <view class="grid">
+      <view
+        class="slot {{it.empty ? 'empty' : (it.shown ? 'on' : 'dim')}}"
+        wx:for="{{equips}}"
+        wx:for-item="it"
+        wx:key="id"
+        data-i="{{index}}"
+        bindtap="onEquipTap"
+      >
+        <view class="icon" wx:if="{{it.icon}}">{{it.icon}}</view>
+        <view class="dot" wx:else style="background:{{it.color}}"></view>
+        <view class="slot-name">{{it.name}}</view>
+        <view class="slot-bonus" wx:if="{{!it.empty}}">+{{it.bonus}}%{{it.shown ? '' : '·隐'}}</view>
+      </view>
+    </view>
+
+    <view class="sec">同行伙伴<text class="sec-tip">（点按设主随行 / 再点休整 · 上场均加成）</text></view>
+    <view class="grid">
+      <view
+        class="slot {{it.empty ? 'empty' : (it.lead ? 'lead' : (it.active ? 'on' : 'off'))}}"
+        wx:for="{{comps}}"
+        wx:for-item="it"
+        wx:key="id"
+        data-i="{{index}}"
+        bindtap="onCompTap"
+      >
+        <view class="slot-badge" wx:if="{{it.lead}}">随行</view>
+        <view class="icon" wx:if="{{it.icon}}">{{it.icon}}</view>
+        <view class="dot round" wx:else style="background:{{it.color}}"></view>
+        <view class="slot-name">{{it.name}}</view>
+        <view class="slot-bonus" wx:if="{{!it.empty}}">{{it.active ? '+' : '×'}}{{it.bonus}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作 -->
+  <view class="controls">
+    <button class="btn primary" bindtap="goQuest">支线任务</button>
+    <button class="btn advance" bindtap="goBoard">旅途委托板</button>
+    <button class="btn" bindtap="goCosmetic">幻化与滤镜</button>
+    <button class="btn" bindtap="goDaily">每日任务</button>
+    <button class="btn" bindtap="goRoster">人物图鉴 · 3D</button>
+    <button class="btn advance" bindtap="goTasks">前往下一任务</button>
+    <button class="btn full" bindtap="goSync">去同步步数</button>
+  </view>
+
+  <view class="tip">首次在首页授权微信运动后，步数会自动更新。想马上查看新进度，也可以手动同步。</view>
+</view>
+
+
+
+
+

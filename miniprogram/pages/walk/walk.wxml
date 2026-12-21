@@ -1,0 +1,79 @@
+<!-- pages/walk/walk.wxml -->
+<view class="page">
+
+  <view class="sec-sub">今日打卡剩 {{quota.left}} / {{quota.limit}} 次 · 与支线共用，北京时间零点刷新</view>
+  <!-- 进行中 -->
+  <block wx:if="{{active}}">
+    <view class="head">
+      <view class="spot">{{spotName}}</view>
+      <view class="title">{{task.title}}</view>
+      <view class="desc">{{task.desc}}</view>
+    </view>
+
+    <view class="timer-box">
+      <view class="timer {{durationOk ? 'ok' : ''}}">{{elapsedText}}</view>
+      <view class="timer-sub">
+        目标 {{durationText}} · {{durationOk ? '已达标' : '还差 ' + remainText}}
+      </view>
+      <view class="timer-note">开始于 {{startedText}} · 切后台不影响计时</view>
+    </view>
+
+    <view class="req">
+      <view class="row"><text class="k">时长</text><text class="v {{durationOk ? 'ok' : ''}}">≥ {{durationText}}</text></view>
+      <view class="row"><text class="k">拍照</text><text class="v {{photoPath ? 'ok' : 'warn'}}">{{photoPath ? '已拍' : '未拍'}}</text></view>
+      <view class="row"><text class="k">内容</text><text class="v">{{task.photo.hint}}</text></view>
+    </view>
+
+    <view class="shot" wx:if="{{photoPath}}" bindtap="onPreviewPhoto">
+      <image class="shot-img" src="{{photoPath}}" mode="aspectFill"></image>
+      <view class="shot-tip">点击预览 · 重新拍会覆盖</view>
+    </view>
+
+    <button class="btn" bindtap="onTakePhoto">{{photoPath ? '重新拍照' : '拍照打卡'}}</button>
+    <button class="btn primary" disabled="{{!canFinish || !quota.left}}" bindtap="onFinish">
+      {{canFinish ? '完成打卡' : (durationOk ? '条件未满足' : '还没走够时间')}}
+    </button>
+    <button class="btn ghost" bindtap="onCancel">放弃这次</button>
+  </block>
+
+  <!-- 未开始：选任务 -->
+  <block wx:else>
+    <view class="head">
+      <view class="sec-title">景点解锁任务</view>
+      <view class="sec-sub">完成计时散步 + 拍照，才能点亮对应景点并换背景</view>
+    </view>
+
+    <view class="list">
+      <view
+        class="item {{item.state}}"
+        wx:for="{{tasks}}"
+        wx:for-item="item"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onPickTask"
+      >
+        <view class="item-top">
+          <text class="item-name">{{item.name}}</text>
+          <text class="tag tag-{{item.tagClass}}">{{item.tagText}}</text>
+        </view>
+        <view class="item-task">{{item.task.title}}</view>
+        <view class="item-meta">第 {{item.day}} 天 · 走满 {{item.durationText}} · 需拍照</view>
+      </view>
+    </view>
+
+    <view class="detail" wx:if="{{task}}">
+      <view class="detail-title">{{spotName}}</view>
+      <view class="detail-task">{{task.title}}</view>
+      <view class="detail-desc">{{task.desc}}</view>
+      <view class="row"><text class="k">时长</text><text class="v">≥ {{durationText}}</text></view>
+      <view class="row"><text class="k">照片</text><text class="v">{{task.photo.hint}}</text></view>
+      <view class="hint" wx:if="{{pickHint}}">{{pickHint}}</view>
+    </view>
+
+    <button class="btn primary" disabled="{{pickLocked || !quota.left}}" bindtap="onStart">{{pickLocked ? '还没到开启时间' : '开始散步'}}</button>
+    <view class="tip">错过当天不影响：任何时候都能回来补做已过阶段的任务。计时用时间戳差，退出页面/切后台回来都算数；照片必须现拍（不给相册入口）。</view>
+  </block>
+
+  <view class="err" wx:if="{{err}}">{{err}}</view>
+</view>
+

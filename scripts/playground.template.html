@@ -1,0 +1,235 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:"><title>Walkaholic · 像素旅人 & 3D 图鉴演示场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background-color:#112623;background-image:radial-gradient(#23403a 1px,transparent 1px);background-size:16px 16px;color:#f7edd1;font:15px/1.5 system-ui,'Microsoft YaHei',sans-serif}main{width:min(1200px,95%);margin:auto;padding:22px 0 42px}header,.row,.tools,.brand,.tabs,.between,.modebar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.between{justify-content:space-between}.brand{gap:14px}.logo{width:48px;height:48px;image-rendering:pixelated}h1,h2,p{margin:0}h1{font:900 23px/1.1 monospace;letter-spacing:2px;color:#ffd77e}small,.eyebrow{font:12px/1.8 monospace;letter-spacing:1.2px;color:#afcbbd}.tag{color:#b3dbbc;font-size:13px}.tag:before{content:'';display:inline-block;width:8px;height:8px;background:#a4de93;margin-right:9px;box-shadow:0 0 10px #95d58080}.tabs{margin:18px 0 14px;gap:10px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}button,select{font:inherit;cursor:pointer;min-height:38px;padding:6px 12px;border:2px solid #122421;background:#2a4840;color:#f5edcf;border-radius:3px;box-shadow:0 3px 0 #0c1817;transition:transform .12s;touch-action:manipulation}button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #ed8048;outline-offset:3px}button[aria-pressed=true],.gold{background:#ffd379;color:#302816;font-weight:800}button:disabled{opacity:.5;cursor:default}.tabs button{padding:8px 20px;font-weight:750}.tabs span{font:13px monospace;margin-right:8px;opacity:.65}.worldname{margin-left:auto;font:13px/1.4 monospace;color:#afcbbd}.modebar{margin-left:8px;padding-left:10px;border-left:2px solid #2b4e46}.screen{background:#223e36;border:2px solid #527465;padding:12px;box-shadow:0 6px 0 #0b1816}.viewport{overflow:hidden;background:#10201e;position:relative;outline:3px solid #101b1a;aspect-ratio:16/9}#scene,#stage3d{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:pointer;touch-action:none}#stage3d{cursor:grab}#stage3d:active{cursor:grabbing}.tools{margin-top:11px}.push{margin-left:auto}.actions{margin-top:16px;padding:14px 16px;background:#1b332d;border:2px solid #3c5f53}.buttons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.buttons b{font:11px monospace;margin-right:5px;opacity:.65}.note{margin-top:10px;font-size:13px;color:#b8d4c7}aside{background:#1b332d;border:2px solid #44685c;padding:16px 18px;box-shadow:0 6px 0 #0b1816}aside h2,.actions h2{font-size:16px;color:#ffd77e}section.block{margin-top:14px;padding-top:12px;border-top:1px solid #2f5146}section.block label,.caption{display:block;font-size:12px;color:#afcbbd;margin-bottom:6px;letter-spacing:.6px}.pick{display:grid;grid-template-columns:40px 1fr 40px;gap:6px}.pick select,#place{width:100%}.detail{margin-top:7px;font-size:12px;color:#c9ded3}.segments{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.segments.three{grid-template-columns:repeat(3,1fr)}.segments.two{grid-template-columns:repeat(2,1fr)}.segments button{min-height:34px;padding:4px 6px;font-size:13px}.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.swatches button{display:flex;align-items:center;gap:7px;min-height:34px;font-size:13px}.swatches i{width:13px;height:13px;border:1px solid #0e1c1a;display:inline-block}.equips{display:grid;grid-template-columns:1fr 1fr;gap:6px}.equips button{text-align:left;min-height:46px;padding:5px 8px;font-size:12px;line-height:1.25}.equips small{display:block;font:11px/1.2 monospace;opacity:.78;letter-spacing:0;color:inherit}.chars3d{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chars3d button{min-height:36px;padding:4px 6px;font-size:12px}.reset{min-height:32px;padding:4px 10px;font-size:12px}footer{margin-top:20px;font-size:13px;color:#98b8ab;text-align:center}.key{background:#2a4840;padding:2px 7px;border:1px solid #4d7366;color:#ffd77e}.sep{margin:0 10px;opacity:.45}[hidden]{display:none!important}
+@media(max-width:920px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}aside>.between{grid-column:1/-1}section.block{margin:0}.worldname{display:none}}
+@media(max-width:570px){.buttons{grid-template-columns:repeat(3,1fr)}aside{display:block}.modebar{border-left:none;padding-left:0;margin-left:0}}
+</style></head><body><main>
+<header><div class="brand"><canvas class="logo" id="logo" width="48" height="48"></canvas><div><h1>WALKAHOLIC</h1><small>像素旅人 &amp; 3D 像素人物观察台　/　FIELD LAB</small></div></div><div class="tag">本地演示 · 不读写存档</div></header>
+
+<nav class="tabs" id="world" aria-label="旅途世界">
+  <button data-v="death_stranding"><span>01</span>死亡搁浅</button>
+  <button data-v="lotr"><span>02</span>魔戒</button>
+  <button data-v="xiyouji"><span>03</span>西游记</button>
+  <div class="modebar" id="viewmode">
+    <button data-v="2d" aria-pressed="true">2D 旅途画布</button>
+    <button data-v="3d" aria-pressed="false">3D 像素图鉴</button>
+  </div>
+  <div class="worldname" id="route"></div>
+</nav>
+
+<div class="layout">
+  <div>
+    <!-- 2D 旅途舞台 -->
+    <div id="stage-2d">
+      <div class="screen">
+        <div class="viewport"><canvas width="448" height="252" id="scene" tabindex="0" role="button" aria-label="点按画面，与同伴交流或独自挥手"></canvas></div>
+        <div class="tools">
+          <button id="play" class="gold">Ⅱ 暂停</button>
+          <button id="step" title="暂停并前进 80 毫秒">逐帧 ›</button>
+          <select id="speed" aria-label="播放速度"><option value="0.5">0.5× 慢放</option><option value="1" selected>1× 正常</option><option value="1.5">1.5× 加速</option></select>
+          <button class="push" id="zoom">放大 1.5×</button>
+          <button id="save">保存画面</button>
+        </div>
+      </div>
+      <section class="actions">
+        <div class="between"><h2>旅人动作</h2><div id="status" aria-live="polite"></div></div>
+        <div class="buttons" id="actions"></div>
+        <p class="note" id="hint"></p>
+      </section>
+    </div>
+
+    <!-- 3D 复古像素人物舞台 -->
+    <div id="stage-3d" hidden>
+      <div class="screen">
+        <div class="viewport"><canvas width="520" height="292" id="stage3d" tabindex="0" aria-label="拖拽 360° 观察 3D 像素模型"></canvas></div>
+        <div class="tools">
+          <button id="act3d-idle" data-a="idle" aria-pressed="true">待机</button>
+          <button id="act3d-walk" data-a="walk" aria-pressed="false">行走</button>
+          <button id="act3d-wave" data-a="wave" aria-pressed="false">挥手</button>
+          <button id="spin3d" aria-pressed="true" class="push">自动旋转</button>
+          <button id="back3d">看背面</button>
+          <button id="zoom3d">缩放 1×</button>
+          <button id="reset3d">复位</button>
+          <button id="save3d">保存 3D 截图</button>
+        </div>
+      </div>
+      <section class="actions">
+        <div class="between"><h2 id="title3d">3D 像素人物模型</h2><div id="angle3d">右前 3/4</div></div>
+        <p class="note" id="trait3d">鼠标 / 触控拖拽可 360° 旋转并调节俯仰视角，滚轮可缩放；右侧可同时穿戴多件部位装备。</p>
+      </section>
+    </div>
+  </div>
+
+  <aside>
+    <div class="between"><h2>装备与场景控制</h2><button class="reset" id="reset">还原默认</button></div>
+
+    <!-- 2D 同伴选择（画布 1 位指定主随行） -->
+    <section class="block" id="panel-peer">
+      <label for="peer">画布指定主随行伙伴</label>
+      <div class="pick"><button id="prev" aria-label="上一位">‹</button><select id="peer"></select><button id="next" aria-label="下一位">›</button></div>
+      <div class="detail" id="gear"></div>
+    </section>
+
+    <!-- 3D 角色选择（主角 + 全部同伴含白龙马） -->
+    <section class="block" id="panel-chars3d" hidden>
+      <div class="caption">3D 展示角色（主角 + 全部同伴）</div>
+      <div class="chars3d" id="chars3d"></div>
+    </section>
+
+    <!-- 全部 12 件装备：按身体部位同时穿戴（2D 与 3D 同步生效！） -->
+    <section class="block">
+      <div class="between"><div class="caption" style="margin:0">按身体部位同时穿戴（2D / 3D 同步）</div><button class="reset" id="equip-all">全穿/全脱</button></div>
+      <div class="equips" id="equip-list" style="margin-top:8px"></div>
+    </section>
+
+    <!-- 2D 场景设置 -->
+    <section class="block" id="panel-place"><label for="place">旅途地点</label><select id="place"></select></section>
+    <section class="block" id="panel-time"><div class="caption">时段</div><div id="time" class="segments"></div></section>
+    <section class="block" id="panel-weather"><div class="caption">天气</div><div id="weather" class="segments three"></div></section>
+    <section class="block"><div class="caption">主角斗篷染色</div><div class="swatches" id="outfit"></div></section>
+  </aside>
+</div>
+
+<footer><span class="key">2D</span> 点画面交流或挥手 · 空格暂停 · → 逐帧<span class="sep">/</span><span class="key">3D</span> 拖动 360° 旋转与俯仰 · 滚轮缩放 · 可同时穿戴 4 件部位装备</footer>
+</main>
+<script>
+/*@engine*/
+const $=id=>document.getElementById(id)
+const display=$('scene'),ctx=display.getContext('2d'),buffer=document.createElement('canvas');buffer.width=448;buffer.height=252
+const c3d=$('stage3d'),ctx3d=c3d.getContext('2d'),r3d=voxel3d.createRenderer(124,78)
+Object.assign(g,{VW:448,VH:252,dpr:1,ctx:buffer.getContext('2d'),scrollX:0,frame:0,motionTime:0,gestureStart:0,ratio:.36,cos:{equipped:{}},particles:[]})
+const times={清晨:6,白昼:12,黄昏:18,夜晚:22},skies={clear:'晴天',rain:'雨天',snow:'飘雪',petals:'落花',leaves:'落叶',mist:'薄雾'},acts={walk:'行走',run:'小跑',jump:'跳跃',idle:'休息',wave:'挥手',talk:'交流'}
+const clothing={原色:null,靛蓝:['#36578c','#9bdafa'],赤陶:['#ab423a','#ffcf71'],苔绿:['#436639','#d4de88']}
+let view='2d',world='death_stranding',mode='walk',period='夜晚',weather='timefall',outfit='原色',zoom=1.5,paused=false,clock=0
+let worn={} // id -> true
+let char3d='main',act3d='idle',spin3d=true,yaw3d=0.48,pitch3d=0.22,zoom3d=1.0,vel3d=0,drag3d=false,lx=0,ly=0
+
+function buttons(id,dict,handler){$(id).innerHTML=Object.entries(dict).map(([k,label],i)=>`<button data-v="${k}">${id==='actions'?'<b>0'+(i+1)+'</b>':''}${label}</button>`).join('');bind(id,handler)}
+function bind(id,handler){$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)handler(b.dataset.v)}}
+function mark(id,v){for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(v===b.dataset.v))}
+function select(el,list){el.replaceChildren(...list.map(([v,n])=>new Option(n,v)))}
+function particles(){g.particles=Array.from({length:45},(_,i)=>({x:i*83%448,y:i*31%170,vx:-.6-(i%7)/10,vy:.6+i%6*.13,size:2+i%2}))}
+
+function renderEquipList(){
+  const list=cast[world].items
+  $('equip-list').innerHTML=list.map(it=>`<button data-id="${it.id}" aria-pressed="${!!worn[it.id]}">${it.name}<small>${it.slotLabel} · +${Math.round(it.percent*100)}%</small></button>`).join('')
+}
+$('equip-list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  const id=b.dataset.id
+  worn[id]=!worn[id]
+  renderEquipList();apply();paint3d()
+}
+$('equip-all').onclick=()=>{
+  const list=cast[world].items
+  const allOn=list.every(it=>worn[it.id])
+  for(const it of list)worn[it.id]=!allOn
+  renderEquipList();apply();paint3d()
+}
+
+function renderChars3d(){
+  const list=[cast[world].hero,...cast[world].companions]
+  $('chars3d').innerHTML=list.map(c=>`<button data-id="${c.id}" aria-pressed="${char3d===c.id}">${c.short||c.name}</button>`).join('')
+  const cur=list.find(c=>c.id===char3d)||list[0]
+  $('title3d').textContent=(cur.name||cur.short)+' · 3D 复古像素模型'
+  $('trait3d').textContent=cur.trait||'单指/鼠标拖拽 360° 旋转观察身上的部位装备。'
+}
+$('chars3d').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  char3d=b.dataset.id;renderChars3d();paint3d()
+}
+
+function setView(v){
+  view=v;mark('viewmode',v)
+  $('stage-2d').hidden=v!=='2d';$('stage-3d').hidden=v!=='3d'
+  $('panel-peer').hidden=v!=='2d';$('panel-place').hidden=v!=='2d';$('panel-time').hidden=v!=='2d';$('panel-weather').hidden=v!=='2d'
+  $('panel-chars3d').hidden=v!=='3d'
+  if(v==='3d')paint3d();else paint()
+}
+bind('viewmode',setView)
+
+function chooseWorld(id){
+  world=id;char3d='main';mark('world',id)
+  worn={};for(const it of cast[id].items)worn[it.id]=true
+  select($('peer'),[...cast[id].companions.map(c=>[c.id,c.name]),['solo','独自旅行']])
+  select($('place'),SCENES[id].map(s=>[s.from,s.name]))
+  $('peer').value={lotr:'c-sam',death_stranding:'c-mama',xiyouji:'c-bailongma'}[world]
+  weather=world==='death_stranding'?'timefall':world==='xiyouji'?'petals':'leaves'
+  buttons('weather',{...skies,...(world==='death_stranding'?{timefall:'时间雨'}:{})},v=>{weather=v;apply()})
+  renderEquipList();renderChars3d();g.scrollX=0;apply('walk');paint3d()
+}
+
+function visibleWorn(){const out={};for(const it of cast[world].items)if(worn[it.id])out[it.id]=1;return out}
+
+function apply(next=mode){
+  const peer=cast[world].companions.find(c=>c.id===$('peer').value)
+  const items=visibleWorn()
+  g.visibleItems=items
+  g.snap={themeId:world,companions:peer?{[peer.id]:peer}:{},leadCompanion:peer?peer.id:'',progress:{day:+$('place').value},items:items}
+  g.scene=g.resolveScene(g.snap);g.scene.weather=weather
+  g.ratio=period==='白昼'?.22:period==='清晨'?.07:period==='黄昏'?.83:.96
+  g.light=road.at(world,Date.UTC(2026,0,1,times[period]-8))
+  g.scene.snowCap=weather==='snow'
+  const fabric=clothing[outfit]
+  g.cos.equipped.cloak=fabric?{id:'preview',color:fabric[0],trim:fabric[1]}:null
+  $('route').textContent=g.scene.name+'　/　'+period+' · '+(weather==='timefall'?'时间雨':skies[weather])
+  $('gear').textContent=peer?party.styles[peer.id].label+'　·　'+(party.styles[peer.id].animal?'四足同行':'身高 '+party.styles[peer.id].height+'%'):'独行中 · 点画面挥手'
+  $('actions').lastElementChild.disabled=!peer
+  mark('time',period);mark('weather',weather);mark('outfit',outfit);particles();action(!peer&&next==='talk'?'walk':next)
+}
+
+function action(id){if(id==='talk'&&!g.activeCompanion())return;mode=id;g.motionTime=0;g.talkUntil=id==='talk'?7000:0;g.data.roadTalk=id==='talk'?road.exchange(g.light,g.activeCompanion()):null;g.gesture=['walk','talk'].includes(id)?null:id;mark('actions',id);statusLine();paint()}
+function statusLine(){$('status').textContent=(paused?'已暂停':'播放中')+' · '+acts[mode]+' / '+(g.light.night?g.light.world.lamp:period);$('play').textContent=paused?'▶ 继续':'Ⅱ 暂停';$('hint').textContent=mode==='talk'?'旅人回身 → 主随行靠近 → 轮流回应。交流结束后自动出发。':'右侧可同时切换 4 件部位装备，观察角色身上所有细节变化。'}
+function paint(){g.frame=Math.floor(clock*.06);g.draw();ctx.imageSmoothingEnabled=false;const w=448/zoom,h=252/zoom;const top=zoom===1?0:Math.min(252-h,Math.max(0,(mode==='talk'?111:137)-h/2));ctx.drawImage(buffer,Math.round((448-w)/2)+(world==='death_stranding'&&worn['i-odradek']&&zoom===2&&g.activeCompanion()&&mode!=='talk'?23:0),Math.round(top),Math.ceil(w),Math.ceil(h),0,0,448,252)}
+
+function angleLabel(y){const n=((y%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(n>0.35&&n<1.2)return'右前 3/4';if(n>=1.2&&n<2.0)return'右侧面';if(n>=2.0&&n<2.8)return'右后 3/4';if(n>=2.8&&n<3.5)return'背面';if(n>=3.5&&n<4.3)return'左后 3/4';if(n>=4.3&&n<5.1)return'左侧面';if(n>=5.1&&n<5.95)return'左前 3/4';return'正面'}
+function paint3d(){
+  const W=c3d.width,H=c3d.height
+  const bg=ctx3d.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d131a');bg.addColorStop(.68,'#15202b');bg.addColorStop(1,'#1d2730')
+  ctx3d.fillStyle=bg;ctx3d.fillRect(0,0,W,H)
+  ctx3d.fillStyle='rgba(212,175,55,0.07)'
+  for(let gy=20;gy<H-16;gy+=24)for(let gx=20;gx<W-16;gx+=24)ctx3d.fillRect(gx,gy,2,2)
+  ctx3d.fillStyle='rgba(212,175,55,0.16)';ctx3d.fillRect(16,Math.round(H*.8),W-32,1)
+  const fabric=clothing[outfit]
+  const cloak=char3d==='main'&&fabric?{color:fabric[0],trim:fabric[1]}:null
+  voxelModels.drawModel(r3d,{world,charId:char3d,items:visibleWorn(),action:act3d,ms:clock,yaw:yaw3d,pitch:pitch3d,zoom:zoom3d,cloak,turntable:true})
+  r3d.flush(ctx3d,W,H,{outline:true})
+  $('angle3d').textContent=angleLabel(yaw3d)+' · '+zoom3d.toFixed(1)+'×'
+}
+
+// 3D 指针拖拽 & 滚轮缩放
+c3d.onpointerdown=e=>{drag3d=true;vel3d=0;lx=e.clientX;ly=e.clientY;spin3d=false;$('spin3d').setAttribute('aria-pressed','false');c3d.setPointerCapture(e.pointerId)}
+c3d.onpointermove=e=>{if(!drag3d)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;yaw3d+=dx*0.013;pitch3d=Math.max(-0.42,Math.min(0.92,pitch3d+dy*0.010));vel3d=dx*0.009;paint3d()}
+c3d.onpointerup=c3d.onpointercancel=()=>{drag3d=false}
+c3d.onwheel=e=>{e.preventDefault();zoom3d=Math.max(0.75,Math.min(2.1,zoom3d-(e.deltaY>0?0.12:-0.12)));$('zoom3d').textContent='缩放 '+zoom3d.toFixed(1)+'×';paint3d()}
+for(const b of ['act3d-idle','act3d-walk','act3d-wave'])$(b).onclick=e=>{act3d=e.currentTarget.dataset.a;for(const k of ['act3d-idle','act3d-walk','act3d-wave'])$(k).setAttribute('aria-pressed',String($(k).dataset.a===act3d));paint3d()}
+$('spin3d').onclick=()=>{spin3d=!spin3d;$('spin3d').setAttribute('aria-pressed',String(spin3d))}
+$('back3d').onclick=()=>{yaw3d+=Math.PI;vel3d=0;spin3d=false;$('spin3d').setAttribute('aria-pressed','false');paint3d()}
+$('zoom3d').onclick=()=>{const steps=[1.0,1.4,1.8];zoom3d=steps[(steps.findIndex(v=>Math.abs(v-zoom3d)<0.15)+1)%steps.length];$('zoom3d').textContent='缩放 '+zoom3d+'×';paint3d()}
+$('reset3d').onclick=()=>{yaw3d=0.48;pitch3d=0.22;zoom3d=1.0;vel3d=0;spin3d=true;$('spin3d').setAttribute('aria-pressed','true');$('zoom3d').textContent='缩放 1×';paint3d()}
+$('save3d').onclick=()=>{const a=document.createElement('a');a.href=c3d.toDataURL('image/png');a.download='Walkaholic-3D-'+world+'-'+char3d+'.png';a.click()}
+
+function tick(dt){
+  clock+=dt
+  if(view==='3d'){
+    if(!drag3d){if(spin3d)yaw3d+=dt*0.00075;else if(Math.abs(vel3d)>0.0008){yaw3d+=vel3d;vel3d*=0.9}}
+    paint3d();return
+  }
+  g.motionTime+=dt;if(mode==='talk'&&g.motionTime>=7000){action('walk');return}
+  if(['jump','wave','idle'].includes(mode))g.motionTime%=traveler.durations[mode]
+  g.scrollX+=traveler.pace(world,mode)*dt*2/1400;paint()
+}
+function pause(){paused=!paused;statusLine()}
+function step(){paused=true;statusLine();tick(80)}
+function talk(){action(g.activeCompanion()?'talk':'wave')}
+function change(dir){const el=$('peer');el.selectedIndex=(el.selectedIndex+dir+el.length)%el.length;apply()}
+function reset(){period='夜晚';outfit='原色';paused=false;zoom=1.5;clock=0;$('zoom').textContent='放大 1.5×';$('speed').value='1';chooseWorld('death_stranding')}
+bind('world',chooseWorld);buttons('actions',acts,action);buttons('time',Object.fromEntries(Object.keys(times).map(k=>[k,k])),v=>{period=v;apply()});buttons('outfit',Object.fromEntries(Object.entries(clothing).map(([k,c])=>[k,`<i style="background:${c?c[0]:'#d3b370'}"></i>${k}`])),v=>{outfit=v;apply();paint3d()})
+$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);$('peer').onchange=$('place').onchange=()=>apply();$('reset').onclick=reset;$('play').onclick=pause;$('step').onclick=step;display.onclick=talk;$('zoom').onclick=()=>{zoom=zoom===1?1.5:zoom===1.5?2:1;$('zoom').textContent='放大 '+zoom+'×';paint()}
+$('save').onclick=()=>{const c=document.createElement('canvas');c.width=1344;c.height=756;const p=c.getContext('2d');p.imageSmoothingEnabled=false;p.drawImage(display,0,0,c.width,c.height);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Walkaholic-'+g.scene.name+'-'+acts[mode]+'.png';a.click()}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key===' '){e.preventDefault();pause()}else if(e.key==='ArrowRight'){e.preventDefault();step()}else if(/^[1-6]$/.test(e.key))action(Object.keys(acts)[+e.key-1]);else if(e.key==='Enter'&&e.target===display)talk()})
+traveler.draw($('logo').getContext('2d'),25,45,1,'walk',0,{world:'lotr'});reset()
+// 支持 URL 参数自动切到 3D 视图（便于无头截图巡检）
+if(location.search.indexOf('mode=3d')>=0)setView('3d')
+let last=performance.now();function loop(now){const dt=now-last;if(dt>=32){last=now;if(!paused&&!document.hidden)tick(Math.min(dt,90)*Number($('speed').value))}requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></body></html>

@@ -1,0 +1,46 @@
+<!-- pages/quest/quest.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="title">支线任务</view>
+    <view class="sub">《{{themeName}}》· 已完成 {{done}} / {{total}} · 今日 {{todaySteps}} 步</view>
+    <view class="tip">今日打卡剩 {{quota.left}} / {{quota.limit}} 次 · 与景点计时共用，北京时间零点刷新。无需定位。拍照收集纪念章；带「天象」奖励的支线完成后可在旅程页切换天气，人物、物品与特殊天象请去首页委托板。</view>
+  </view>
+
+  <view class="list">
+    <view class="item {{item.done ? 'done' : ''}} {{item.focused ? 'focus' : ''}}" wx:for="{{quests}}" wx:for-item="item" wx:key="id">
+      <view class="item-top">
+        <text class="name">{{item.title}}</text>
+        <text class="tag {{item.done ? 'tag-done' : ''}}">{{item.done ? '已完成' : '待完成'}}</text>
+      </view>
+
+      <view class="spot-row">
+        <text class="spot">📍 {{item.spot}}</text>
+        <text class="nav" catchtap="onNavigate" data-id="{{item.id}}">导航</text>
+      </view>
+      <view class="grp" wx:if="{{item.group}}">深大系列 · 每天只能打一个点</view>
+
+      <view class="reqs">
+        <text class="req {{item.stepsOk ? '' : 'warn'}}">当天 ≥ {{item.stepsText}} 步</text>
+        <text class="req">需拍照</text>
+      </view>
+
+      <view class="rewards">
+        <text class="rw" wx:for="{{item.rewardsText}}" wx:for-item="rw" wx:key="*this">{{rw}}</text>
+      </view>
+
+      <view class="steps-tip" wx:if="{{!item.done && !item.stepsOk}}">今天还差 {{item.stepsLeftText}} 步</view>
+
+      <button
+        wx:if="{{!item.done}}"
+        class="btn primary"
+        disabled="{{busy === item.id || !item.canShoot}}"
+        data-id="{{item.id}}"
+        loading="{{busy === item.id}}"
+        bindtap="onShoot"
+      >{{item.btnText}}</button>
+      <view class="done-line" wx:else>已打卡 · {{item.photoPath ? '有照片' : '无照片'}}</view>
+    </view>
+  </view>
+</view>
+

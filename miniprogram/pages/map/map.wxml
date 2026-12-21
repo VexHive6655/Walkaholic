@@ -1,0 +1,77 @@
+<!-- pages/map/map.wxml -->
+<view class="page">
+
+  <!-- 已走距离 -->
+  <view class="hero">
+    <view class="hero-label">你一共走了</view>
+    <view class="hero-km">{{kmText}}<text class="unit">km</text></view>
+    <view class="hero-sub">{{stepsText}} 步 · 约 {{lapText}} 圈 400 米跑道</view>
+  </view>
+
+  <!-- 分类 -->
+  <view class="cats">
+    <view
+      class="cat {{catId === item.id ? 'on' : ''}}"
+      wx:for="{{categories}}"
+      wx:for-item="item"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPickCat"
+    >{{item.name}}</view>
+  </view>
+
+  <!-- 具体路线 -->
+  <scroll-view class="routes" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view
+      class="route {{routeId === item.id ? 'on' : ''}}"
+      wx:for="{{routes}}"
+      wx:for-item="item"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPickRoute"
+    >
+      <view class="r-name">{{item.name}}</view>
+      <view class="r-km">{{item.kmText}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 地图 -->
+  <map
+    class="map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    polyline="{{polyline}}"
+    include-points="{{includePoints}}"
+    show-location="{{false}}"
+    enable-zoom="{{true}}"
+    enable-scroll="{{true}}"
+    bindmarkertap="onMarkerTap"
+  ></map>
+
+  <!-- 进度 -->
+  <view class="panel">
+    <view class="ptop">
+      <text class="pname">{{routeName}}</text>
+      <text class="pkm">{{routeKmText}}</text>
+    </view>
+    <view class="pfrom">{{fromTo}}</view>
+
+    <view class="bar">
+      <view class="fill" style="width:{{percent}}%"></view>
+    </view>
+
+    <view class="prow">
+      <text class="pct">{{percentText}}</text>
+      <text class="ok" wx:if="{{done}}">已走完 · 相当于 {{times}} 遍</text>
+      <text wx:else>{{remainText}}</text>
+    </view>
+
+    <view class="near">{{nearText}}</view>
+
+    <view class="note">{{routeNote}}</view>
+  </view>
+
+  <view class="tip">步数按 0.72 米/步换算；绿线是已走部分，虚线是剩下的路。</view>
+</view>

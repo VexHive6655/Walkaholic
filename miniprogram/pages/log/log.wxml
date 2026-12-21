@@ -1,0 +1,47 @@
+<!-- pages/log/log.wxml -->
+<view class="page">
+
+  <view class="head" wx:if="{{head}}">
+    <view class="head-row">
+      <text class="theme">{{head.themeName}}</text>
+      <text class="day">第 {{head.day}} / 30 天</text>
+    </view>
+    <view class="node">{{head.nodeName}}</view>
+    <view class="meta">
+      累计 {{head.creditText}} 步 · 距下一节点 {{head.toNext}} 步 · 加成 {{head.speedText}}
+    </view>
+    <view class="meta sub">景点 {{head.landmarkCount}} / {{head.landmarkTotal}} · 日志 {{total}} 条</view>
+  </view>
+
+  <view class="filters">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="chip {{active === item.key ? 'on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onFilter"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="list">
+    <view class="item" wx:for="{{entries}}" wx:key="id">
+      <view class="item-head">
+        <text class="tag tag-{{item.type}}">{{item.typeText}}</text>
+        <text class="time">{{item.timeText}}</text>
+      </view>
+      <view class="title">{{item.title}}</view>
+      <view class="text" wx:if="{{item.text}}">{{item.text}}</view>
+    </view>
+
+    <view class="empty" wx:if="{{entries.length === 0}}">
+      这里还没有记录。先在首页点一次「同步步数」。
+    </view>
+
+    <button class="more" wx:if="{{hasMore}}" bindtap="onMore">加载更多（{{shown}} / {{matched}}）</button>
+    <view class="more-done" wx:elif="{{matched > 0}}">已显示全部 {{matched}} 条</view>
+  </view>
+
+  <view class="foot">每 10,000 步解锁一个节点 · 达不到不会推进</view>
+</view>
+
+<view class="summary-entry" bindtap="goSummary">世界总结 · 历程卷轴 ›</view>

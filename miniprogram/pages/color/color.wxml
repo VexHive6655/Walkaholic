@@ -1,0 +1,97 @@
+<!-- pages/color/color.wxml -->
+<view class="page">
+
+  <!-- 12 色选择器 -->
+  <scroll-view class="dots" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view
+      class="dot {{item.isActive ? 'on' : ''}}"
+      wx:for="{{colors}}"
+      wx:for-item="item"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onSelectColor"
+    >
+      <view class="dot-color" style="background:{{item.hex}}">
+        <text class="dot-tick" wx:if="{{item.done}}">✓</text>
+      </view>
+      <text class="dot-name">{{item.name}}</text>
+      <text class="dot-count">{{item.count}}/{{item.target}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 当前色任务卡 -->
+  <view class="card" wx:if="{{cur}}">
+    <view class="card-top">
+      <view class="card-swatch" style="background:{{cur.color.hex}}"></view>
+      <view class="card-title">
+        <text class="cname">{{cur.color.fullName}}</text>
+        <text class="cmonth">{{cur.color.month}} 月 · 剩 {{cur.daysLeft}} 天</text>
+      </view>
+      <text class="cnum">{{cur.count}}/{{cur.target}}</text>
+    </view>
+
+    <view class="rows">
+      <view class="row"><text class="k">层次</text><text class="v">{{cur.color.layers}}</text></view>
+      <view class="row"><text class="k">激活</text><text class="v {{gateOk ? 'ok' : 'warn'}}">{{cur.gateText}}{{gateOk ? '' : '（未满足：' + gateText + '）'}}</text></view>
+      <view class="row"><text class="k">场景</text><text class="v">{{cur.color.scene}}</text></view>
+      <view class="row"><text class="k">回报</text><text class="v">每张 1 枚碎片 · 满 9 张点亮年度墙</text></view>
+    </view>
+
+    <view class="steps">今日已走 {{stepText}} 步</view>
+  </view>
+
+  <!-- 九宫格 -->
+  <view class="grid">
+    <view
+      class="cell {{item.has ? 'has' : ''}}"
+      wx:for="{{cells}}"
+      wx:for-item="item"
+      wx:key="index"
+      data-path="{{item.path}}"
+      data-id="{{item.id}}"
+      bindtap="onCellTap"
+      bindlongpress="onCellLongPress"
+    >
+      <image class="cell-img" wx:if="{{item.has}}" src="{{item.path}}" mode="aspectFill"></image>
+      <view class="cell-add" wx:else>
+        <text class="plus">＋</text>
+        <text class="no">{{item.no}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="hint">点空格拍照 · 长按照片删除 · 拍满 9 张即完成本轮</view>
+
+  <view class="hint">今日色彩剩 {{cur.quota.left}} / {{cur.quota.limit}} 张 · 各色共用，删除不退次数，北京时间零点刷新</view>
+  <!-- 操作 -->
+  <view class="ops">
+    <button class="btn primary" bindtap="onShoot" disabled="{{!cur.quota.left}}" loading="{{busy}}">{{cur.quota.left ? '拍一张' : '明天再来'}}</button>
+    <button class="btn" bindtap="onSort">按明暗排序</button>
+    <button class="btn" bindtap="onCollage" loading="{{saving}}">生成九宫格拼图</button>
+    <button class="btn" bindtap="onSaveAll">打包保存到相册</button>
+    <button class="btn ghost" bindtap="onReset">清空本轮</button>
+  </view>
+
+  <view class="wall-entry" bindtap="goWall">
+    <text class="we-title">年度色谱墙</text>
+    <text class="we-sub">{{stats.year}} 年 · 已点亮 {{stats.colorsDone}}/12 色 · 共 {{stats.shots}} 张</text>
+    <text class="we-arrow">›</text>
+  </view>
+
+  <view class="wall-entry trial" bindtap="goCosmetic">
+    <text class="we-title">幻化与滤镜</text>
+    <text class="we-sub">斗篷 {{cos.unlockedCount.cloak}} · 滤镜 {{cos.unlockedCount.weather}} · 同伴 {{cos.unlockedCount.companion}} · 令牌 {{cos.tokens}}</text>
+    <text class="we-arrow">›</text>
+  </view>
+
+  <view class="wall-entry trial" bindtap="goTrial">
+    <text class="we-title">色彩试炼</text>
+    <text class="we-sub">集满一色解锁一个地区打卡 · 已完成 {{trialDone}}/12</text>
+    <text class="we-arrow">›</text>
+  </view>
+
+  <!-- 离屏导出画布 -->
+  <canvas type="2d" id="collage" class="offscreen"></canvas>
+</view>
+
+

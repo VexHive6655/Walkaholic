@@ -1,0 +1,455 @@
+/* pages/game/game.wxss —— 像素风（参考 gemini 原型的配色与硬边框） */
+page {
+  background: #121212;
+}
+
+.game {
+  min-height: 100vh;
+  padding: 20rpx 20rpx 40rpx;
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+/* ---------- 世界切换 ---------- */
+.worlds {
+  display: flex;
+  margin-bottom: 12rpx;
+}
+
+.wtab {
+  flex: 1;
+  height: 62rpx;
+  line-height: 62rpx;
+  margin-right: 8rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #8a7f70;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.wtab:last-child {
+  margin-right: 0;
+}
+
+.wtab.on {
+  color: #ffffff;
+  background: #192a56;
+  border-color: #00a8ff;
+}
+
+.wtab.done {
+  color: #d4af37;
+}
+
+.wtab.done.on {
+  color: #ffffff;
+}
+
+.wtick {
+  margin-left: 6rpx;
+  color: #5cd67d;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  background: #1a1718;
+  border: 4rpx solid #3d352e;
+  margin-bottom: 16rpx;
+  font-size: 24rpx;
+}
+
+.badge {
+  padding: 8rpx 16rpx;
+  background: #8c6239;
+  border: 4rpx solid #d4af37;
+  color: #ffffff;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+.eff {
+  font-size: 22rpx;
+  color: #bfb5a2;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+}
+
+.codex {
+  margin-right: 16rpx;
+  padding: 4rpx 12rpx;
+  font-size: 18rpx;
+  color: #d4af37;
+  border: 2rpx solid #6e4e2e;
+  background: #1a1410;
+}
+
+.eff-val {
+  color: #f4e8c1;
+  font-size: 26rpx;
+}
+
+.eff-val.up {
+  color: #5cd67d;
+}
+
+/* ---------- 舞台 ---------- */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 480rpx;
+  background: #000000;
+  border: 4rpx solid #3d352e;
+  overflow: hidden;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gesture { background:#253d37; color:#ffdf95; padding:16rpx; text-align:center; font-size:24rpx; border-bottom:4rpx solid #10221e; }
+.weather-row { display:flex; align-items:center; gap:14rpx; padding:12rpx 22rpx; background:#1d2a33; color:#d8e8f5; font-size:24rpx; border-bottom:4rpx solid #10221e; }
+.weather-label { color:#8fd3ff; font-weight:bold; letter-spacing:2rpx; }
+.weather-name { color:#eaf3ff; font-weight:bold; }
+.weather-tip { color:#7f97ab; font-size:22rpx; margin-left:auto; }
+.road-talk { padding:18rpx 24rpx; font-size:26rpx; line-height:1.7; color:#fff0d1; border:4rpx solid #bda16b; background:#202435; }
+.road-talk text { color:#ffce72; font-weight:bold; }
+/* ---------- 剧情字幕 ---------- */
+.story {
+  padding: 14rpx 18rpx 16rpx;
+  background: #171312;
+  border-left: 6rpx solid #d4af37;
+  border-bottom: 4rpx solid #2e2621;
+}
+
+.story-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.node-name {
+  font-size: 30rpx;
+  color: #d4af37;
+  letter-spacing: 1rpx;
+}
+
+.theme-name {
+  font-size: 18rpx;
+  color: #6f6559;
+}
+
+.story-text {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.65;
+  color: #cbbfa6;
+}
+
+/* ---------- 任务完成横幅 ---------- */
+.done-banner {
+  margin-top: 16rpx;
+  padding: 22rpx 24rpx;
+  background: #2b231c;
+  border: 4rpx solid #d4af37;
+  text-align: center;
+}
+
+.done-title {
+  font-size: 30rpx;
+  color: #d4af37;
+  letter-spacing: 4rpx;
+}
+
+.done-sub {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #bfb5a2;
+}
+
+.done-btn {
+  width: 100% !important;
+  margin: 16rpx 0 0 0 !important;
+  background: #2e6f40;
+  border-color: #5cd67d;
+  color: #ffffff;
+}
+
+/* ---------- 待解锁景点 ---------- */
+.walk-card {
+  margin-top: 14rpx;
+  padding: 18rpx 20rpx 20rpx;
+  background: #1a1615;
+  border: 4rpx solid #8c6239;
+}
+
+.wk-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wk-title {
+  font-size: 24rpx;
+  color: #d4af37;
+}
+
+.wk-tag {
+  font-size: 17rpx;
+  color: #ff9f1c;
+}
+
+.wk-sub {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #a89f91;
+}
+
+.walk-card .btn {
+  width: 100%;
+  margin-top: 14rpx;
+}
+
+/* ---------- 进度 ---------- */
+.panel {
+  padding: 16rpx 20rpx 18rpx;
+  background: #2b2523;
+  border: 4rpx solid #3d352e;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #d9cdb6;
+}
+
+.prow.sub {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  color: #8a7f70;
+}
+
+.pnext {
+  color: #5cd67d;
+}
+
+.pstatus {
+  color: #81c784;
+}
+
+.pstatus.done {
+  color: #d4af37;
+}
+
+.bar {
+  margin-top: 10rpx;
+  height: 26rpx;
+  padding: 3rpx;
+  background: #141110;
+  border: 4rpx solid #5c5046;
+}
+
+.fill {
+  height: 100%;
+  background: #4caf50;
+  transition: width 0.2s;
+}
+
+/* ---------- 槽位 ---------- */
+.inv {
+  margin-top: 16rpx;
+}
+
+.sec {
+  padding: 8rpx 4rpx;
+  font-size: 22rpx;
+  color: #d4af37;
+}
+
+.sec-tip {
+  color: #6f6559;
+  font-size: 18rpx;
+}
+
+.grid {
+  display: flex;
+  margin-bottom: 6rpx;
+}
+
+.slot {
+  position: relative;
+  flex: 1;
+  height: 112rpx;
+  margin-right: 12rpx;
+  padding: 8rpx 4rpx;
+  background: #141110;
+  border: 4rpx solid #4a4238;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot:last-child {
+  margin-right: 0;
+}
+
+.slot.on {
+  border-color: #9e8442;
+  background: #251f18;
+}
+
+.slot.lead {
+  border-color: #ffd369;
+  background: #362c1c;
+  box-shadow: inset 0 0 0 2rpx rgba(255, 211, 105, 0.35);
+}
+
+.slot.dim {
+  border-color: #5c5046;
+  background: #1d1916;
+  opacity: 0.78;
+}
+
+.slot-badge {
+  position: absolute;
+  top: 2rpx;
+  right: 2rpx;
+  padding: 1rpx 6rpx;
+  font-size: 14rpx;
+  line-height: 1.2;
+  color: #141110;
+  background: #ffd369;
+  font-weight: bold;
+}
+
+.slot.off {
+  border-color: #3a332c;
+  background: #16120f;
+  opacity: 0.55;
+}
+
+.slot.empty {
+  border-style: dashed;
+  opacity: 0.4;
+}
+
+.dot {
+  width: 30rpx;
+  height: 30rpx;
+  border: 3rpx solid #ffffff;
+}
+
+.icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.dot.round {
+  border-radius: 50%;
+}
+
+.slot-name {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  color: #bfb5a2;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.slot-bonus {
+  margin-top: 2rpx;
+  font-size: 17rpx;
+  color: #5cd67d;
+}
+
+/* ---------- 按钮 ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 18rpx;
+}
+
+.btn {
+  width: 48%;
+  margin: 0 0 12rpx 0;
+  padding: 0;
+  height: 84rpx;
+  line-height: 84rpx;
+  font-size: 22rpx;
+  font-family: inherit;
+  background: #3d352e;
+  color: #f4e8c1;
+  border: 4rpx solid #7a6b5d;
+  border-radius: 0;
+}
+
+.btn:nth-child(odd) {
+  margin-right: 4%;
+}
+
+.btn.primary {
+  background: #2e6f40;
+  border-color: #5cd67d;
+  color: #ffffff;
+}
+
+.btn.advance {
+  background: #8c6239;
+  border-color: #d4af37;
+  color: #ffffff;
+}
+
+.btn.full {
+  width: 100%;
+  margin-right: 0;
+}
+
+.btn::after {
+  border: none;
+}
+
+.tip {
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 18rpx;
+  color: #5c5046;
+  line-height: 1.5;
+}
+
+/* ---------- 体验模式提示条 ---------- */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+  padding: 10rpx 14rpx;
+  background: #2b231c;
+  border: 2rpx solid #8c6239;
+}
+
+.demo-tag {
+  flex: none;
+  margin-right: 10rpx;
+  padding: 2rpx 10rpx;
+  font-size: 17rpx;
+  color: #1a1615;
+  background: #d4af37;
+}
+
+.demo-text {
+  flex: 1;
+  font-size: 18rpx;
+  color: #cbbfa6;
+}

@@ -1,0 +1,88 @@
+<!-- pages/trial/trial.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="title">色彩试炼</view>
+    <view class="sub">集满某个色系的 9 张照片，解锁对应月份的地区打卡试炼</view>
+    <view class="stat">今年已完成 {{stats.done}} / {{stats.total}}</view>
+  </view>
+
+  <!-- 进行中的行程 -->
+  <view class="running" wx:if="{{active}}">
+    <view class="run-top">
+      <text class="run-name">{{active.title}}</text>
+      <text class="run-time">{{elapsedText}}</text>
+    </view>
+    <view class="run-sub">起点 {{active.startSteps}} 步 · 本程目标 {{active.minSteps}} 步 · 到达后按差值结算</view>
+    <view class="run-bar"></view>
+    <view class="run-ops">
+      <text class="run-tip">走到地方了，就在对应卡片上点「到达打卡」</text>
+      <text class="run-abort" bindtap="onAbort">放弃本程</text>
+    </view>
+  </view>
+
+  <view class="list">
+    <view
+      class="card {{item.done ? 'done' : ''}} {{item.unlocked ? 'open' : 'lock'}} {{item.isCurrentMonth ? 'now' : ''}} {{item.running ? 'running' : ''}}"
+      wx:for="{{list}}"
+      wx:for-item="item"
+      wx:key="id"
+    >
+      <view class="card-top">
+        <view class="m">
+          <text class="mon">{{item.month}}月</text>
+          <text class="now-tag" wx:if="{{item.isCurrentMonth}}">本月</text>
+        </view>
+        <text class="name">{{item.name}}</text>
+        <text class="tag {{item.done ? 't-done' : (item.running ? 't-run' : (item.unlocked ? 't-open' : 't-lock'))}}">
+          {{item.done ? '已完成' : (item.running ? '进行中' : (item.unlocked ? '可挑战' : '未解锁'))}}
+        </text>
+      </view>
+
+      <view class="rows">
+        <view class="row"><text class="k">地点</text><text class="v">{{item.place}}</text></view>
+        <view class="row"><text class="k">地铁</text><text class="v">{{item.metro}}</text></view>
+        <view class="row"><text class="k">目标</text><text class="v">{{item.goal}}</text></view>
+        <view class="row"><text class="k">步数</text><text class="v">本程约 {{item.stepsText}} 步</text></view>
+        <view class="row"><text class="k">灵感</text><text class="v">{{item.inspiration}}</text></view>
+      </view>
+
+      <!-- 已完成 -->
+      <view class="done-line" wx:if="{{item.done}}">
+        <text>已完成 · 点击查看照片</text>
+        <image class="thumb" wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" data-path="{{item.photo}}" bindtap="onPreview"></image>
+      </view>
+
+      <!-- 进行中：到达 -->
+      <button
+        wx:elif="{{item.running}}"
+        class="btn primary"
+        data-id="{{item.id}}"
+        loading="{{busy === 'arrive-' + item.id}}"
+        bindtap="onArrive"
+      >到达打卡</button>
+
+      <!-- 可出发 -->
+      <button
+        wx:elif="{{item.canStart}}"
+        class="btn"
+        data-id="{{item.id}}"
+        loading="{{busy === 'start-' + item.id}}"
+        bindtap="onStart"
+      >出发（记录起点步数）</button>
+
+      <!-- 别的行程进行中 -->
+      <button wx:elif="{{item.betterElsewhere}}" class="btn" disabled>另一程进行中</button>
+
+      <!-- 未解锁 -->
+      <button wx:else class="btn" disabled>先集满「{{item.colorName}}」</button>
+    </view>
+  </view>
+
+  <view class="foot">
+    出发 → 走到地方 → 到达打卡，用微信运动的前后差值结算；不限时、不卡时段。
+  </view>
+  <view class="foot link" bindtap="onHistory">查看最近行程</view>
+  <view class="foot link" bindtap="goColor">去色彩挑战集照片 →</view>
+</view>
+

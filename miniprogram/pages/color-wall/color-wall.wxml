@@ -1,0 +1,51 @@
+<!-- pages/color-wall/color-wall.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="year">
+      <text class="ybtn" bindtap="onPrevYear">‹</text>
+      <text class="ynum">{{year}}</text>
+      <text class="ybtn" bindtap="onNextYear">›</text>
+    </view>
+    <view class="sub">已点亮 {{doneCount}} / {{total}} 色 · 共 {{stats.shots}} 张</view>
+    <view class="sort" bindtap="onToggleSort">{{sortText}} ⇄</view>
+  </view>
+
+  <view class="grid">
+    <view
+      class="tile {{item.done ? 'done' : ''}}"
+      wx:for="{{items}}"
+      wx:for-item="item"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapColor"
+    >
+      <view class="tile-top">
+        <view class="t-month-row">
+          <text class="t-month">{{item.month}}月</text>
+          <text class="t-now" wx:if="{{item.isRecommended}}">本月</text>
+        </view>
+        <text class="t-name">{{item.name}}</text>
+      </view>
+
+      <view class="mini">
+        <view
+          class="mini-cell"
+          wx:for="{{item.cells}}"
+          wx:for-item="c"
+          wx:for-index="ci"
+          wx:key="ci"
+          style="{{c.has ? 'background:' + item.hex + ';opacity:' + (0.35 + c.lum / 255 * 0.65) : 'background:#1e1a18'}}"
+        ></view>
+      </view>
+
+      <view class="tile-foot">
+        <text class="t-done" wx:if="{{item.done}}">★ 已点亮</text>
+        <text class="t-count" wx:else>{{item.count}}/{{item.target}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip">点任意色块可以进入那一色继续拍 · 集满 9 张即点亮</view>
+</view>
+

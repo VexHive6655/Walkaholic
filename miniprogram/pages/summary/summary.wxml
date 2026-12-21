@@ -1,0 +1,105 @@
+<!-- pages/summary/summary.wxml -->
+<view class="page">
+
+  <scroll-view class="worlds" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view
+      class="w {{idx === i ? 'on' : ''}}"
+      wx:for="{{worlds}}"
+      wx:for-item="w"
+      wx:for-index="i"
+      wx:key="themeId"
+      data-i="{{i}}"
+      bindtap="onWorld"
+    >《{{w.themeName}}》</view>
+  </scroll-view>
+
+  <view class="empty" wx:if="{{!rec}}">
+    <view class="e-t">还没有完成的世界</view>
+    <view class="e-s">把当前旅途走满 30 天（30 万步）后，这里会自动生成一份世界总结。</view>
+    <button class="btn" bindtap="goGame">回到像素旅程</button>
+  </view>
+
+  <block wx:else>
+    <view class="head">
+      <view class="h-name">《{{rec.themeName}}》世界总结</view>
+      <view class="h-sub">{{rec.startText}} → {{rec.endText}} · 共 {{rec.days}} 天</view>
+    </view>
+
+    <!-- 一、步数与行进足迹 -->
+    <view class="card">
+      <view class="card-t">一 · 步数与行进足迹</view>
+      <view class="grid2">
+        <view class="stat"><text class="sv">{{stepsTotalText}}</text><text class="sl">累计步数</text></view>
+        <view class="stat"><text class="sv">{{rec.steps.distanceKm}}</text><text class="sl">折合距离 (km)</text></view>
+        <view class="stat"><text class="sv">{{avgText}}</text><text class="sl">平均日步数</text></view>
+        <view class="stat"><text class="sv">{{bestText}}</text><text class="sl">单日最高 · {{rec.steps.best.dateText}}</text></view>
+      </view>
+    </view>
+
+    <!-- 二、任务完成记录 -->
+    <view class="card">
+      <view class="card-t">二 · 任务完成记录</view>
+      <view class="row"><text class="k">主线节点</text><text class="v">走到第 {{rec.days}} 天 · 100%</text></view>
+      <view class="row"><text class="k">支线任务</text><text class="v">{{rec.quests.done}} / {{rec.quests.total}}</text></view>
+      <view class="row"><text class="k">色彩进度</text><text class="v">点亮 {{rec.color.colorsDone}} 色 · 共 {{rec.color.shots}} 张照片</text></view>
+      <view class="row"><text class="k">降级令牌</text><text class="v">已获得 {{rec.color.colorsDone ? rec.color.colorsDone : 0}} 份收集 · 使用 {{rec.tokensUsed}} 次</text></view>
+    </view>
+
+    <!-- 三、景点与地标印记 -->
+    <view class="card">
+      <view class="card-t">三 · 景点与地标印记</view>
+      <view class="lm" wx:for="{{rec.landmarks.list}}" wx:for-item="l" wx:key="id">
+        <view class="lm-dot"></view>
+        <view class="lm-main">
+          <text class="lm-name">{{l.name}}</text>
+          <text class="lm-sub">{{l.dateText}}{{l.day ? ' · 第 ' + l.day + ' 天解锁' : ''}}</text>
+        </view>
+      </view>
+      <view class="none" wx:if="{{!rec.landmarks.list.length}}">这个世界还没有解锁景点</view>
+    </view>
+
+    <!-- 四、照片打卡精选 -->
+    <view class="card">
+      <view class="card-t">四 · 照片打卡精选（{{rec.photoCount}} 张）</view>
+      <view class="ph-grid">
+        <view class="ph" wx:for="{{rec.photos}}" wx:for-item="p" wx:key="path" data-path="{{p.path}}" bindtap="onPreview">
+          <image class="ph-img" src="{{p.path}}" mode="aspectFill"></image>
+          <text class="ph-tag">{{p.label}}</text>
+        </view>
+      </view>
+      <view class="none" wx:if="{{!rec.photos.length}}">还没有打卡照片</view>
+    </view>
+
+    <!-- 历程卷轴 -->
+    <view class="card">
+      <view class="card-t">历程卷轴 · 点亮点回看</view>
+      <scroll-view class="scroll" scroll-x="{{true}}" show-scrollbar="{{false}}">
+        <view class="axis">
+          <view
+            class="axis-item"
+            wx:for="{{rec.highlights}}"
+            wx:for-item="h"
+            wx:for-index="i"
+            wx:key="title"
+            data-i="{{i}}"
+            bindtap="onAnchor"
+          >
+            <view class="dot {{h.kind}}"></view>
+            <view class="a-date">{{h.dateText || '·'}}</view>
+            <view class="a-title">{{h.title}}</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+
+  <view class="mask" wx:if="{{anchor}}" bindtap="closeAnchor">
+    <view class="pop" catchtap="noop">
+      <view class="p-title">{{anchor.title}}</view>
+      <view class="p-desc">{{anchor.desc}}</view>
+      <view class="p-steps" wx:if="{{anchor.stepsText}}">步数快照 · {{anchor.stepsText}} 步</view>
+      <image class="p-img" wx:if="{{anchor.photo}}" src="{{anchor.photo}}" mode="widthFix"></image>
+      <view class="p-close">点任意处关闭</view>
+    </view>
+  </view>
+</view>

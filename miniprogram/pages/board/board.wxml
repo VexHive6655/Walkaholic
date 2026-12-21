@@ -1,0 +1,29 @@
+<view class="board">
+  <view wx:if="{{error}}" class="paper">{{error}}<button bindtap="refresh">重新核对</button></view>
+  <view wx:elif="{{!rows.length}}">正在核对旅途账本…</view>
+  <block wx:else>
+    <view class="line"><text>◆ {{theme}} · {{heading}}</text><text>{{date}}</text></view>
+    <view class="collection">
+      <view class="line"><text>本旅途收集率 · {{completed}} / {{rows.length}} 条</text><text>{{percent}}%</text></view>
+      <view class="track"><view style="width:{{percent}}%"></view></view>
+    </view>
+    <view class="balance">{{balance}} <text>可用行动力</text></view>
+    <view class="line"><text>累计消耗 {{spent}}</text><text>今日还可提交 {{left}} / 3</text></view>
+    <view class="tip">每同步 1 步积攒 1 点，永久保留。每条委托每天推进一阶段，北京时间零点刷新。完成整条委托才获得物品、同伴或天象。</view>
+    <view class="line"><button wx:for="{{tabs}}" wx:key="*this" class="tab {{filter === item ? 'selected' : ''}}" bindtap="select" data-tab="{{item}}">{{item}}</button></view>
+    <block wx:for="{{rows}}" wx:key="id">
+      <view class="paper" wx:if="{{filter === '全部' || filter === item.label}}">
+        <view class="line">
+          <image class="stamp {{item.done ? 'gold' : ''}}" src="{{item.icon}}" mode="aspectFit" />
+          <view class="info">
+            <view class="line"><text class="title">{{item.name}}</text><text class="fraction">{{item.label}} {{item.stage}}/{{item.total}}</text></view>
+            <view class="marks"><view wx:for="{{item.markers}}" wx:for-item="mark" wx:key="*this" class="mark {{mark <= item.stage ? 'lit' : ''}}"></view></view>
+          </view>
+        </view>
+        <view class="reward">{{item.done ? '◆ ' : '下一步解锁 · '}}{{item.preview}}</view>
+        <view wx:if="{{item.text}}" class="story">{{item.text}}</view>
+        <view class="line"><view>{{item.next}}<view wx:if="{{item.stage < item.total}}" class="cost">消耗 {{item.cost}} 点</view></view><button disabled="{{busy || !!item.reason}}" data-id="{{item.id}}" bindtap="submit">{{item.reason || '提交委托'}}</button></view>
+      </view>
+    </block>
+  </block>
+</view>

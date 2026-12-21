@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/map/map",
+    "pages/log/log",
+    "pages/game/game",
+    "pages/tasks/tasks",
+    "pages/spots/spots",
+    "pages/walk/walk",
+    "pages/quest/quest",
+    "pages/color/color",
+    "pages/color-wall/color-wall",
+    "pages/trial/trial",
+    "pages/cosmetic/cosmetic",
+    "pages/summary/summary",
+    "pages/roster/roster",
+    "pages/daily/daily",
+    "pages/board/board",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "Walkaholic",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fa"
+  },
+  "permission": {
+    "scope.werun": {
+      "desc": "用于读取你的微信运动步数，换算成虚拟旅程的进度"
+    }
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

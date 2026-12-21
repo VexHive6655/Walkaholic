@@ -1,0 +1,20 @@
+{
+  "models": {
+    "flash": "deepseek-account/deepseek-flash",
+    "pro": "deepseek-account/deepseek-v4-pro",
+    "neon": null
+  },
+  "routes": {
+    "scan": ["flash", "pro"],
+    "docs": ["flash", "pro"],
+    "test": ["flash", "pro"],
+    "routine": ["flash", "pro"],
+    "architecture": ["neon", "pro"],
+    "frontend": ["neon", "pro"],
+    "refactor": ["neon", "pro"],
+    "debug": ["neon", "pro"],
+    "backend": ["pro", "neon"],
+    "algorithm": ["pro", "neon"],
+    "review": ["pro", "neon", "flash"]
+  }
+}

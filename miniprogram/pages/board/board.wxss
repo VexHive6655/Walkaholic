@@ -1,0 +1,13 @@
+page{background:#173f3a;color:#fff2cb;font-family:monospace}
+.board{padding:32rpx 32rpx 90rpx;font-size:26rpx;line-height:1.6}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12rpx}
+.balance{font-size:64rpx;color:#ffcf68;font-weight:bold}.balance text{font-size:26rpx}
+.tip{color:#cde4ca;margin:16rpx 0 28rpx;font-size:24rpx}
+.paper{background:#fff0ce;color:#402f28;border:5rpx solid #332822;padding:26rpx;margin:26rpx 0;box-shadow:8rpx 8rpx #0a2723}
+.title{font-weight:bold;font-size:32rpx}.story{margin-bottom:20rpx}.cost{color:#863e1a;font-weight:bold}
+.collection{margin-top:20rpx;font-size:24rpx;color:#d7e9ca}.track{background:#102d29;height:12rpx;margin-top:8rpx}.track view{background:#fdc65a;height:100%}
+.stamp{height:100rpx;width:100rpx;flex-shrink:0;background:#e8d4a7;border:4rpx solid #543f30;box-shadow:4rpx 4rpx #bc9863}.gold{background:#ffd67b}
+.info{flex:1;min-width:0;margin-left:12rpx}.fraction{font-size:23rpx;white-space:nowrap}.marks{display:flex;gap:8rpx;margin-top:14rpx}.mark{height:16rpx;flex:1;border:3rpx solid #594431;background:#e0c594}.lit{background:#388268}
+.reward{margin:22rpx 0 16rpx;color:#225d49;font-weight:bold}.story{white-space:pre-line;border-left:6rpx solid #d3b77a;padding:6rpx 16rpx;background:#f8e6bd}
+.board button{margin:0;padding:0 22rpx;background:#ffc256;border:4rpx solid #472e23;color:#40271d;font-weight:bold;border-radius:0;font-size:26rpx;line-height:72rpx;box-shadow:0 5rpx #573c2d;width:auto}
+.board button[disabled]{background:#ddcfb3;color:#635548}.board .tab{flex:1;background:#28584e;color:#fff3cb;border-color:#0d2825}.board .selected{background:#ffc256;color:#40271d}

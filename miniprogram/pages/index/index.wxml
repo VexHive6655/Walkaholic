@@ -1,0 +1,141 @@
+<!-- pages/index/index.wxml -->
+<view class="page">
+
+  <!-- 体验模式提示条 -->
+  <view class="demo-bar" wx:if="{{demo}}" bindtap="onExitDemo">
+    <text class="demo-tag">体验模式</text>
+    <text class="demo-text">当前是演示数据，不影响你的真实进度 · 点此退出</text>
+  </view>
+
+  <!-- 品牌（暂定名，集中配置在 utils/config.js 的 BRAND_NAME） -->
+  <view class="brand">
+    <view class="brand-left">
+      <text class="brand-name">{{brand}}</text>
+      <text class="brand-sub">{{tagline}}</text>
+    </view>
+    <view class="me" bindtap="goProfile">
+      <image class="me-avatar" wx:if="{{userAvatar}}" src="{{userAvatar}}" mode="aspectFill"></image>
+      <view class="me-avatar empty" wx:else>{{userInitial}}</view>
+      <text class="me-name">{{userName}}</text>
+    </view>
+  </view>
+
+  <!-- 今日步数 -->
+  <view class="hero">
+    <view class="hero-head">
+      <text class="hero-label">今日步数</text>
+      <text class="hero-goal">目标 {{dailyGoal}}</text>
+    </view>
+    <view class="hero-value">
+      {{todayStepsText}}<text class="hero-unit">步</text>
+    </view>
+    <view class="track">
+      <view class="track-fill" style="width: {{percent}}%"></view>
+    </view>
+    <view class="hero-foot">
+      <text>完成 {{percent}}%</text>
+      <text>{{percent >= 100 ? '今日目标已达成 🎉' : '继续走，别停下'}}</text>
+    </view>
+  </view>
+
+  <!-- 旅程进度 -->
+  <view class="card">
+    <view class="line">
+      <text class="k">累计步数</text>
+      <text class="v strong">{{totalStepsText}} 步</text>
+    </view>
+    <view class="line">
+      <text class="k">已走距离</text>
+      <text class="v strong">{{walkedKmText}} km</text>
+    </view>
+    <view class="line">
+      <text class="k">相当于</text>
+      <text class="v">{{lapText}} 圈 400 米跑道</text>
+    </view>
+    <view class="line">
+      <text class="k">最近同步</text>
+      <text class="v">{{lastSyncText}}</text>
+    </view>
+    <view class="line">
+      <text class="k">网站推送</text>
+      <text class="v {{apiOk ? 'ok' : 'warn'}}">{{apiText}}</text>
+    </view>
+  </view>
+
+  <!-- 剧情旅程：1 万步一个节点，达不到不推进 -->
+  <view class="card">
+    <view class="line">
+      <text class="k">剧情旅程</text>
+      <text class="v">{{jThemeName}} · 第 {{jDay}} / 30 天</text>
+    </view>
+    <view class="line">
+      <text class="k">当前节点</text>
+      <text class="v strong">{{jTitle}}</text>
+    </view>
+    <view class="line">
+      <text class="k">下一节点</text>
+      <text class="v">{{jNextDay ? '第 ' + jNextDay + ' 天（还差 ' + jToNextText + ' 步）' : '已走完 30 天'}}</text>
+    </view>
+    <view class="line">
+      <text class="k">旅程加成</text>
+      <text class="v {{jSpeedText === '无' ? '' : 'ok'}}">{{jSpeedText}}</text>
+    </view>
+  </view>
+
+  <!-- 长线任务 -->
+  <view class="card">
+    <view class="line-title">长线任务</view>
+    <view class="ll" bindtap="goColor">
+      <view class="ll-left">
+        <text class="ll-name">色彩挑战</text>
+        <text class="ll-sub">每月一色 · 9 张同色系照片</text>
+      </view>
+      <text class="ll-val">{{colorDone}}/12 色</text>
+      <text class="ll-arrow">›</text>
+    </view>
+    <view class="ll" bindtap="goTrial">
+      <view class="ll-left">
+        <text class="ll-name">色彩试炼</text>
+        <text class="ll-sub">集满一色解锁一个地区打卡</text>
+      </view>
+      <text class="ll-val">{{trialDone}}/12</text>
+      <text class="ll-arrow">›</text>
+    </view>
+    <view class="ll" bindtap="goBoard">
+      <view class="ll-left"><text class="ll-name">旅途委托板</text><text class="ll-sub">花行动力 · 收集物品、结识同伴</text></view>
+      <text class="ll-val">选任务</text><text class="ll-arrow">›</text>
+    </view>
+    <view class="ll" bindtap="goDaily">
+      <view class="ll-left">
+        <text class="ll-name">每日任务</text>
+        <text class="ll-sub">同步满 3000 步 · 解锁散步手记</text>
+      </view>
+      <text class="ll-val">今天</text>
+      <text class="ll-arrow">›</text>
+    </view>
+    <view class="ll" bindtap="goSummary">
+      <view class="ll-left">
+        <text class="ll-name">世界总结</text>
+        <text class="ll-sub">走完的世界 · 历程卷轴与照片回看</text>
+      </view>
+      <text class="ll-val">{{archiveCount}} 份</text>
+      <text class="ll-arrow">›</text>
+    </view>
+  </view>
+
+  <button class="btn primary" loading="{{syncing}}" disabled="{{syncing}}" bindtap="onSyncTap">
+    {{syncing ? '同步中…' : '立即同步步数'}}
+  </button>
+  <view class="tip" wx:if="{{syncReady}}">首次点上方按钮授权微信运动。授权后打开小程序会自动检查，前台每 10 分钟同步一次。</view>
+  <view class="tip" wx:elif="{{!demo}}">当前仅本地使用，未连接云端，微信步数不会自动更新。</view>
+  <button class="btn ghost" bindtap="goGame">像素旅程 · 主界面</button>
+  <button class="btn ghost" bindtap="goMap">我走了多远</button>
+  <button class="btn ghost" bindtap="goLog">旅程日志{{jLogCount ? '（' + jLogCount + '）' : ''}}</button>
+
+  <view class="tip" wx:if="{{tip}}">{{tip}}</view>
+
+  <view class="foot">步数来自微信运动，仅保存在你自己的云数据库里</view>
+</view>
+
+
+

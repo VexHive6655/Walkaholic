@@ -1,0 +1,126 @@
+{
+  "c-fragile": {
+    "world": "death_stranding",
+    "kind": "companion"
+  },
+  "i-odradek": {
+    "world": "death_stranding",
+    "kind": "item"
+  },
+  "story-death_stranding": {
+    "world": "death_stranding",
+    "kind": "story"
+  },
+  "c-deadman": {
+    "world": "death_stranding",
+    "kind": "companion"
+  },
+  "i-exo": {
+    "world": "death_stranding",
+    "kind": "item"
+  },
+  "c-mama": {
+    "world": "death_stranding",
+    "kind": "companion"
+  },
+  "i-ladder": {
+    "world": "death_stranding",
+    "kind": "item"
+  },
+  "c-heartman": {
+    "world": "death_stranding",
+    "kind": "companion"
+  },
+  "i-carrier": {
+    "world": "death_stranding",
+    "kind": "item"
+  },
+  "c-sam": {
+    "world": "lotr",
+    "kind": "companion"
+  },
+  "i-cloak": {
+    "world": "lotr",
+    "kind": "item"
+  },
+  "story-lotr": {
+    "world": "lotr",
+    "kind": "story"
+  },
+  "c-gandalf": {
+    "world": "lotr",
+    "kind": "companion"
+  },
+  "i-elvenring": {
+    "world": "lotr",
+    "kind": "item"
+  },
+  "c-aragorn": {
+    "world": "lotr",
+    "kind": "companion"
+  },
+  "i-phial": {
+    "world": "lotr",
+    "kind": "item"
+  },
+  "c-legolas": {
+    "world": "lotr",
+    "kind": "companion"
+  },
+  "i-lembas": {
+    "world": "lotr",
+    "kind": "item"
+  },
+  "c-gimli": {
+    "world": "lotr",
+    "kind": "companion"
+  },
+  "c-sun": {
+    "world": "xiyouji",
+    "kind": "companion"
+  },
+  "i-staff": {
+    "world": "xiyouji",
+    "kind": "item"
+  },
+  "story-xiyouji": {
+    "world": "xiyouji",
+    "kind": "story"
+  },
+  "c-bajie": {
+    "world": "xiyouji",
+    "kind": "companion"
+  },
+  "i-rake": {
+    "world": "xiyouji",
+    "kind": "item"
+  },
+  "c-shaseng": {
+    "world": "xiyouji",
+    "kind": "companion"
+  },
+  "i-spade": {
+    "world": "xiyouji",
+    "kind": "item"
+  },
+  "c-bailongma": {
+    "world": "xiyouji",
+    "kind": "companion"
+  },
+  "i-fan": {
+    "world": "xiyouji",
+    "kind": "item"
+  },
+  "weather-storm_timefall": {
+    "world": "death_stranding",
+    "kind": "weather"
+  },
+  "weather-ash_storm": {
+    "world": "lotr",
+    "kind": "weather"
+  },
+  "weather-sand_storm": {
+    "world": "xiyouji",
+    "kind": "weather"
+  }
+}

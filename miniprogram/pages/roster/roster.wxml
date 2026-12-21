@@ -1,0 +1,112 @@
+<!-- pages/roster/roster.wxml -->
+<view class="page">
+
+  <!-- 世界切换 -->
+  <scroll-view class="worlds" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view
+      class="w {{themeId === w.themeId ? 'on' : ''}}"
+      wx:for="{{worlds}}"
+      wx:for-item="w"
+      wx:key="themeId"
+      data-id="{{w.themeId}}"
+      bindtap="onWorld"
+    >《{{w.themeName}}》</view>
+  </scroll-view>
+
+  <!-- 3D 复古像素模型舞台（拦截触摸防止误滚页面） -->
+  <view class="stage-wrap">
+    <canvas
+      type="2d"
+      id="stage"
+      class="stage"
+      catchtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      catchtouchend="onTouchEnd"
+      catchtouchcancel="onTouchEnd"
+    ></canvas>
+    <view class="hold-tip">{{wornTip}}</view>
+  </view>
+
+  <!-- 3D 动作与视角控制条 -->
+  <view class="bar3d">
+    <view class="bar-group">
+      <view class="tbtn {{action === 'idle' ? 'on' : ''}}" data-act="idle" bindtap="onAction">待机</view>
+      <view class="tbtn {{action === 'walk' ? 'on' : ''}}" data-act="walk" bindtap="onAction">行走</view>
+      <view class="tbtn {{action === 'wave' ? 'on' : ''}}" data-act="wave" bindtap="onAction">挥手</view>
+    </view>
+    <view class="bar-group">
+      <view class="tbtn {{autoSpin ? 'on' : ''}}" bindtap="onToggleSpin">自转</view>
+      <view class="tbtn" bindtap="onFlipBack">背面</view>
+      <view class="tbtn" bindtap="onCycleZoom">{{zoomLabel}}</view>
+      <view class="tbtn" bindtap="onResetView">复位</view>
+    </view>
+  </view>
+
+  <!-- 选中角色详情 -->
+  <view class="detail" wx:if="{{sel}}">
+    <view class="d-name">{{sel.name}}</view>
+    <view class="d-trait">{{sel.trait}}</view>
+    <view class="d-meta" wx:if="{{sel.kind === 'companion'}}">
+      <text class="chip">+{{sel.bonusText}}% 常驻</text>
+      <text class="chip {{sel.lead ? 'gold' : 'dim'}}">{{sel.lead ? '当前画布随行' : (sel.equipped ? '上场加成中' : '暂休整')}}</text>
+    </view>
+    <view class="d-meta" wx:else>
+      <text class="chip">主角 · 始终可用</text>
+      <text class="chip dim">可同时穿戴 4 件部位装备</text>
+    </view>
+    <view class="d-actions" wx:if="{{sel.kind === 'companion' && sel.unlocked && themeId === activeWorldId}}">
+      <view class="abtn {{sel.lead ? 'on' : ''}}" bindtap="onSetLead">{{sel.lead ? '已是画布随行' : '设为画布随行'}}</view>
+      <view class="abtn" bindtap="onToggleActive">{{sel.equipped ? '暂休整（下场）' : '上场同行'}}</view>
+    </view>
+  </view>
+
+  <!-- 人物选择 -->
+  <view class="sec-t">人物 · {{r.unlockedCount.companions}}/{{r.companions.length}} 已解锁</view>
+  <view class="chars">
+    <view
+      class="char {{selId === 'main' ? 'on' : ''}}"
+      data-id="main"
+      bindtap="onPick"
+    >
+      <text class="c-icon">🧍</text>
+      <text class="c-name">{{r.hero.short}}</text>
+      <text class="c-sub">主角</text>
+    </view>
+
+    <view
+      class="char {{selId === item.id ? 'on' : ''}} {{item.unlocked ? '' : 'lock'}}"
+      wx:for="{{r.companions}}"
+      wx:for-item="item"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPick"
+    >
+      <image style="height:80rpx;width:80rpx" mode="aspectFit" src="/images/stamps/{{item.id}}{{item.unlocked ? '' : '-lock'}}.png" />
+      <text class="c-name">{{item.unlocked ? item.short : '未知旅人'}}</text>
+      <text class="c-sub">{{item.unlocked ? (item.lead ? '画布随行' : (item.equipped ? '上场中' : '休整')) : '未解锁'}}</text>
+    </view>
+  </view>
+
+  <!-- 装备（按身体部位同时穿戴，与旅程页画布同步） -->
+  <view class="sec-t">装备 · {{r.unlockedCount.items}}/{{r.items.length}} 已解锁（点按穿戴/收起，可同时装备）</view>
+  <view class="items">
+    <view
+      class="item {{it.worn ? 'on' : ''}} {{it.unlocked ? '' : 'lock'}}"
+      wx:for="{{r.items}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-id="{{it.id}}"
+      bindtap="onToggleEquip"
+    >
+      <image style="width:78rpx;height:78rpx" mode="aspectFit" src="/images/stamps/{{it.id}}{{it.unlocked ? '' : '-lock'}}.png" />
+      <view class="i-main">
+        <text class="i-name">{{it.unlocked ? it.name : '神秘物品'}}<text class="i-slot" wx:if="{{it.unlocked}}"> · {{it.slotLabel}}</text></text>
+        <text class="i-sub">{{it.unlocked ? ('+' + it.bonusText + '% 常驻 · ' + (it.worn ? '已穿戴展示' : '已收起，点按佩戴')) : '未解锁 · 支线打卡或旅途委托板获取'}}</text>
+      </view>
+      <text class="i-state" wx:if="{{it.unlocked}}">{{it.worn ? '佩戴中' : '隐藏'}}</text>
+      <text class="i-lock" wx:else>🔒</text>
+    </view>
+  </view>
+
+  <view class="foot">低分辨率复古像素 3D 模型 · 支持单指 360° 拖动与双指缩放，穿戴状态与旅程页同步</view>
+</view>

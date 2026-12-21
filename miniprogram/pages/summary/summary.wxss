@@ -1,0 +1,310 @@
+/* pages/summary/summary.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 16rpx 20rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+.worlds {
+  white-space: nowrap;
+  padding-bottom: 8rpx;
+}
+
+.w {
+  display: inline-block;
+  margin-right: 10rpx;
+  padding: 8rpx 18rpx;
+  font-size: 26rpx;
+  color: #8a7f70;
+  background: #1a1615;
+  border: 2rpx solid #2e2621;
+}
+
+.w.on {
+  color: #121212;
+  background: #d4af37;
+  border-color: #d4af37;
+}
+
+.empty {
+  margin-top: 100rpx;
+  text-align: center;
+}
+
+.e-t {
+  font-size: 28rpx;
+  color: #d4af37;
+}
+
+.e-s {
+  margin: 14rpx 40rpx 30rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+  line-height: 1.7;
+}
+
+.head {
+  padding: 12rpx 4rpx 16rpx;
+}
+
+.h-name {
+  font-size: 34rpx;
+  color: #d4af37;
+  letter-spacing: 2rpx;
+}
+
+.h-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.card {
+  margin-bottom: 16rpx;
+  padding: 16rpx 18rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.card-t {
+  padding-bottom: 10rpx;
+  font-size: 26rpx;
+  color: #d4af37;
+  border-bottom: 2rpx solid #2e2621;
+}
+
+.grid2 {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+.stat {
+  width: 50%;
+  padding: 10rpx 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sv {
+  font-size: 34rpx;
+  color: #f4e8c1;
+  letter-spacing: 1rpx;
+}
+
+.sl {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #6f6559;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  padding: 8rpx 0;
+  border-bottom: 1rpx solid #221c18;
+  font-size: 26rpx;
+}
+
+.k {
+  width: 140rpx;
+  color: #6f6559;
+}
+
+.v {
+  flex: 1;
+  color: #cbbfa6;
+}
+
+/* 地标 */
+.lm {
+  display: flex;
+  align-items: flex-start;
+  padding: 8rpx 0;
+}
+
+.lm-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin: 8rpx 12rpx 0 0;
+  background: #d4af37;
+}
+
+.lm-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-name {
+  font-size: 26rpx;
+  color: #f4e8c1;
+}
+
+.lm-sub {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #6f6559;
+}
+
+.none {
+  padding: 14rpx 0;
+  font-size: 24rpx;
+  color: #5c4d40;
+}
+
+/* 照片墙 */
+.ph-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+.ph {
+  position: relative;
+  width: calc((100% - 16rpx) / 3);
+  margin: 0 8rpx 8rpx 0;
+}
+
+.ph:nth-child(3n) {
+  margin-right: 0;
+}
+
+.ph-img {
+  width: 100%;
+  height: 180rpx;
+  background: #141110;
+}
+
+.ph-tag {
+  display: block;
+  padding: 2rpx 0;
+  font-size: 18rpx;
+  color: #6f6559;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 卷轴 */
+.scroll {
+  margin-top: 12rpx;
+  white-space: nowrap;
+}
+
+.axis {
+  display: inline-block;
+  padding-bottom: 6rpx;
+}
+
+.axis-item {
+  display: inline-block;
+  width: 190rpx;
+  vertical-align: top;
+  text-align: center;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  margin: 0 auto;
+  background: #8a7f70;
+  border: 2rpx solid #2e2621;
+}
+
+.dot.landmark { background: #d4af37; }
+.dot.quest { background: #81c784; }
+.dot.color { background: #ba68c8; }
+.dot.best { background: #ff9f1c; }
+.dot.end { background: #4fc3f7; }
+
+.a-date {
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  color: #5c4d40;
+}
+
+.a-title {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #cbbfa6;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* 弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pop {
+  width: 600rpx;
+  padding: 26rpx;
+  background: #1a1615;
+  border: 3rpx solid #8c6239;
+}
+
+.p-title {
+  font-size: 30rpx;
+  color: #d4af37;
+}
+
+.p-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #cbbfa6;
+  line-height: 1.6;
+}
+
+.p-steps {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #81c784;
+}
+
+.p-img {
+  width: 100%;
+  margin-top: 12rpx;
+}
+
+.p-close {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #5c4d40;
+  text-align: center;
+}
+
+.btn {
+  margin-top: 10rpx;
+  width: 60%;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 26rpx;
+  font-family: inherit;
+  background: #1b5e20;
+  color: #fff;
+  border: 3rpx solid #4caf50;
+  border-radius: 0;
+}
+
+.btn::after {
+  border: none;
+}
+
+
+

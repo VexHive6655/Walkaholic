@@ -1,0 +1,55 @@
+/* 全局样式：设计令牌 + 重置 + 安全区适配
+   颜色令牌
+     --bg-dark    #121212  深色页面底
+     --card-dark  #1a1615  深色卡片
+     --line-dark  #2e2621  深色分隔线
+     --gold       #d4af37  主强调色
+     --ink        #f4e8c1  深色页面主文字
+     --ink-dim    #cbbfa6  次级文字
+     --ink-weak   #8a7f70  弱化文字
+     --ink-faint  #6f6559  最弱文字
+     --ok         #81c784  成功/绿色
+     --warn       #ff9f1c  警告
+   字号规范
+     标题 36-42rpx / 卡片标题 26-28rpx / 正文 26rpx / 说明 24rpx / 注释 20-22rpx
+*/
+
+page {
+  background: #f5f7fa;
+  color: #1f2d3d;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "HarmonyOS Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* 底部安全区（iPhone 全面屏） */
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+view,
+text,
+button,
+map,
+image,
+canvas {
+  box-sizing: border-box;
+}
+
+/* 按钮统一去默认边框与圆角 */
+button {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  line-height: inherit;
+  font-weight: normal;
+}
+
+button::after {
+  border: none;
+}
+
+/* 全局滚动条隐藏（横向卷轴） */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  color: transparent;
+}

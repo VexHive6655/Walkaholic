@@ -1,0 +1,20 @@
+# 任务板
+待办 → 进行中 → 待验收 → 完成；阻塞时注明解除条件。主控维护，每张卡一行。
+
+|ID|目标|依赖|角色与实际模型|写入范围|状态|证据或阻塞|
+|---|---|---|---|---|---|---|
+|T01|项目检查及工具接入|无|主控 Astra|本地项目|完成|CLI open 与新版首页文案|
+|T02|散步手记与分类限额|T01|主控 Astra|journey、pages、scripts|待验收|19 组模拟通过，待独立复核和真机验证|
+|T03|行动力和委托链|T02|主控 Astra|候选版客户端、commissions、scripts|待验收|21 组模拟通过，待隔离环境验证与独立审查|
+|T04|剪影、徽章、分阶段文案与回执|T03|主控 Astra|board、roster、images/stamps、scripts|待验收|22 组模拟通过，待真机检查中文排版与弹窗|
+|T05|旅人动作、世界光源与同伴对白|T04|主控 Astra|game、utils、scripts|待验收|24 组模拟通过，待真机复核昼夜光照与对白显示|
+|T06|旅程页世界行装与差分步态|T05|主控 Astra|game、traveler、scripts|待验收|25 组模拟通过，待真机检查换装、夜灯和窄屏双人遮挡|
+|T07|同行身高行装、双人交流、四足与天气互动|T06|主控 Astra|party、game、traveler、scripts|待验收|26 组模拟通过，待真机复核头顶气泡、雨雪和四足动作|
+|T08|独立 HTML 演示场|T07|主控 Astra|scripts、工作区 HTML|本地演示可用|Edge 无头测试通过，待人工视觉验收|
+|T09|奥卓德克十字灯管与昼夜预览|T08|主控 Astra|roadlight、game、scripts、HTML|待验收|27 组模拟及 Edge 96 组合通过，待真机检查|
+|T10|云端取数、存档并发、旧权益和环境隔离|T09|主控 Astra|五函数、客户端、模拟与联调清单|已还原|加固方案存 archive/T10-加固备选，本轮不部署；四函数与线上字节一致|
+|T11|前台自动同步微信运动与刷新可见页面|T10|主控 Astra|客户端与模拟测试|本地通过|29 组模拟；未改云函数及存档结构|
+|T12|增量更新包整合：底层还原+交付清单|T11|主控 Astra(v4-pro 接手)|cloudfunctions、客户端协议、scripts、三份清单|本地通过|29 组模拟+63 份语法+六文件 MD5 一致；待独立审查、隔离真机验收与发布|
+|T13|云函数协议不变安全加固包|T12|主控 v4-pro|getSteps、getProgress、login、commissions、scripts|本地通过|30 组模拟；水印校验/只升不降/按天去重/防重建档/审计日志；待测试环境实测与独立审查|
+|T16|bg2d v7 背景接入 + 可解锁天象（任务/任务链）|T15|主控 v4-pro|bg2d、weather、game、board、quest、tasks、commissions、scripts、stamps|本地通过|32 组模拟 + lint/audit/full-run 通过；需重新部署 commissions 云函数；待真机复核渲染帧率与天象切换|
+|T17|bgAssets 扩展素材库接入（地面物件/天空彩蛋/扩展地标/FX）|T16|主控 v4-pro|bgAssets、bg2d、game、scripts|本地通过|33 组模拟全通过；扩展地标支持显式 shape 与每世界中景；待真机复核画面密度与帧率|

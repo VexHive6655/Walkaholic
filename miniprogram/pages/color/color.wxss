@@ -1,0 +1,277 @@
+/* pages/color/color.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 20rpx 20rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+/* ---------- 12 色选择器 ---------- */
+.dots {
+  white-space: nowrap;
+  padding-bottom: 8rpx;
+}
+
+.dot {
+  display: inline-block;
+  width: 96rpx;
+  margin-right: 12rpx;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.dot.on {
+  opacity: 1;
+}
+
+.dot-color {
+  position: relative;
+  width: 72rpx;
+  height: 72rpx;
+  margin: 0 auto;
+  border: 4rpx solid #2e2621;
+}
+
+.dot.on .dot-color {
+  border-color: #d4af37;
+}
+
+.dot-tick {
+  position: absolute;
+  right: 2rpx;
+  bottom: 0;
+  font-size: 26rpx;
+  color: #ffffff;
+  text-shadow: 0 0 4rpx #000;
+}
+
+.dot-name {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #cbbfa6;
+}
+
+.dot-count {
+  display: block;
+  font-size: 22rpx;
+  color: #6f6559;
+}
+
+/* ---------- 任务卡 ---------- */
+.card {
+  margin-top: 14rpx;
+  padding: 18rpx 20rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+}
+
+.card-swatch {
+  width: 44rpx;
+  height: 44rpx;
+  border: 3rpx solid #3d332a;
+}
+
+.card-title {
+  flex: 1;
+  margin-left: 14rpx;
+}
+
+.cname {
+  display: block;
+  font-size: 30rpx;
+  color: #d4af37;
+}
+
+.cmonth {
+  display: block;
+  font-size: 22rpx;
+  color: #8a7f70;
+}
+
+.cnum {
+  font-size: 26rpx;
+  color: #81c784;
+}
+
+.rows {
+  margin-top: 12rpx;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.55;
+}
+
+.k {
+  flex: none;
+  width: 72rpx;
+  color: #6f6559;
+}
+
+.v {
+  flex: 1;
+  color: #cbbfa6;
+}
+
+.v.ok {
+  color: #81c784;
+}
+
+.v.warn {
+  color: #ff9f1c;
+}
+
+.steps {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #5c4d40;
+}
+
+/* ---------- 九宫格 ---------- */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+  padding: 6rpx;
+}
+
+.cell {
+  width: calc((100% - 24rpx) / 3);
+  height: 200rpx;
+  margin: 4rpx;
+  background: #141110;
+  border: 2rpx solid #2e2621;
+  overflow: hidden;
+}
+
+.cell.has {
+  border-color: #3d332a;
+}
+
+.cell-img {
+  width: 100%;
+  height: 100%;
+}
+
+.cell-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.plus {
+  font-size: 40rpx;
+  color: #3d332a;
+}
+
+.no {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #2e2621;
+}
+
+.hint {
+  margin-top: 10rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #5c4d40;
+}
+
+/* ---------- 操作 ---------- */
+.ops {
+  margin-top: 16rpx;
+}
+
+.btn {
+  margin-top: 12rpx;
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 26rpx;
+  font-family: inherit;
+  background: #2e2621;
+  color: #f4e8c1;
+  border: 3rpx solid #5c4d40;
+  border-radius: 0;
+}
+
+.btn.primary {
+  background: #1b5e20;
+  border-color: #4caf50;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #8a7f70;
+}
+
+.btn::after {
+  border: none;
+}
+
+/* ---------- 年度墙入口 ---------- */
+.wall-entry {
+  position: relative;
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  background: #171312;
+  border-left: 6rpx solid #d4af37;
+}
+
+.wall-entry.trial {
+  border-left-color: #81c784;
+}
+
+.we-title {
+  display: block;
+  font-size: 28rpx;
+  color: #d4af37;
+}
+
+.we-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.we-arrow {
+  position: absolute;
+  right: 20rpx;
+  top: 50%;
+  margin-top: -18rpx;
+  font-size: 34rpx;
+  color: #5c4d40;
+}
+
+/* ---------- 离屏画布 ---------- */
+.offscreen {
+  position: fixed;
+  left: -2000rpx;
+  top: 0;
+  width: 900px;
+  height: 900px;
+}
+
+
+
+

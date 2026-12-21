@@ -1,0 +1,58 @@
+<!-- pages/spots/spots.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="title">景点图鉴</view>
+    <view class="sub">
+      《{{themeName}}》· 已解锁 {{unlockedCount}} / {{total}}
+      <text class="hero-tag">背景景点 {{heroCount}} / {{heroTotal}}</text>
+    </view>
+    <view class="bg-line">当前背景：{{bgName}}</view>
+  </view>
+
+  <view class="grid">
+    <view
+      class="cell {{it.unlocked ? 'on' : 'lock'}} {{it.hero ? 'hero' : ''}} {{it.isBg ? 'current' : ''}}"
+      wx:for="{{spots}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-i="{{index}}"
+      bindtap="onTap"
+    >
+      <view class="idx">{{it.index}}</view>
+      <view class="cname">{{it.unlocked ? it.name : '？？？'}}</view>
+      <view class="flag" wx:if="{{it.hero}}">背景</view>
+      <view class="dot" wx:if="{{it.isBg}}"></view>
+    </view>
+  </view>
+
+  <view class="note">
+    每 6 天左右解锁一个「背景景点」，解锁后它自带的天空 / 山脉 / 树木 / 地面会成为主界面背景。
+  </view>
+
+  <!-- 景点解说 -->
+  <view class="modal" wx:if="{{detail}}" bindtap="closeDetail">
+    <view class="box" catchtap="noop">
+      <view class="mtitle">{{detail.name}}</view>
+      <view class="mdesc">{{detail.desc}}</view>
+
+      <view class="mnote" wx:if="{{!detail.unlocked}}">{{detail.hasTask ? '完成打卡任务解锁' : '第 ' + detail.heroDay + ' 天解锁'}}</view>
+      <view class="mnote" wx:elif="{{!detail.hero}}">这个景点没有独立背景</view>
+      <view class="mnote on" wx:elif="{{detail.isBg}}">正在使用这个背景</view>
+
+      <button
+        class="mbtn primary"
+        wx:if="{{!detail.unlocked && detail.hasTask}}"
+        data-id="{{detail.id}}"
+        bindtap="onGoWalk"
+      >去解锁（计时 + 拍照）</button>
+      <button
+        class="mbtn primary"
+        wx:if="{{detail.unlocked && detail.hero && !detail.isBg}}"
+        data-id="{{detail.id}}"
+        bindtap="onSetBg"
+      >设为背景</button>
+      <button class="mbtn" bindtap="closeDetail">关闭</button>
+    </view>
+  </view>
+</view>

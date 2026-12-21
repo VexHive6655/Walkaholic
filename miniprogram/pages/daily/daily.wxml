@@ -1,0 +1,82 @@
+<!-- pages/daily/daily.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="title">每日任务</view>
+    <view class="sub">《{{themeName}}》· {{date}} · 今日已得 {{rewardTotal}} 步</view>
+    <view class="stats">
+      <text class="st {{syncedToday ? 'ok' : ''}}">{{syncedToday ? '已同步' : '未同步'}}</text>
+      <text class="st {{photoToday ? 'ok' : ''}}">{{photoToday ? '已拍照' : '未拍照'}}</text>
+      <text class="st">今日 {{todaySteps}} 步</text>
+      <text class="st">令牌 {{tokens}}</text>
+    </view>
+  </view>
+
+  <view class="notice" wx:if="{{settled.length}}">{{msg}}</view>
+
+  <view class="folio" wx:if="{{book}}">
+    <view class="folio-top"><text>◆ 散步手记</text><text>已集 {{book.count}} / {{book.total}}</text></view>
+    <view class="folio-tip" wx:if="{{book.today}}">今日已解锁 · 明天再来散步吧</view>
+    <view class="folio-tip" wx:elif="{{book.count >= book.total}}">本旅途手记已集齐</view>
+    <view class="folio-tip" wx:else>同步微信运动满 {{book.goal}} 步解锁一页 · {{remaining ? '还差 ' + remaining + ' 步' : '请回首页同步'}} </view>
+    <view class="meter-caption"><text>今日散步 {{todaySteps}} / {{book.goal}}</text><text>{{walkPercent}}%</text></view>
+    <view class="walk-meter"><view class="walk-fill" style="width: {{walkPercent}}%;"></view></view>
+    <view class="folio-date">各旅途实走合计 {{journeyRaw}} 步 · 不含奖励</view>
+    <view class="stamp-heading" bindtap="toggleStamps" role="button">旅途印章册 <text>{{showStamps ? '收起 ▲' : '选页 ▼'}}</text></view>
+    <view wx:if="{{showStamps}}" class="stamp-grid">
+      <button wx:for="{{stamps}}" wx:key="*this" class="stamp {{note && item === note.number ? 'stamp-now' : ''}}" disabled="{{item > book.count}}" aria-label="第{{item}}页{{item > book.count ? '未解锁' : '已解锁'}}" data-number="{{item}}" bindtap="openStamp">{{item > book.count ? '·' : item}}</button>
+    </view>
+    <block wx:if="{{note}}">
+      <view class="folio-title">第 {{note.number}} 页 · {{note.title}}</view>
+      <view class="folio-date">{{note.date}} · {{note.theme}}</view>
+      <navigator class="folio-line" url="/pages/board/board"><text>◆ 查看物品与人物委托 ›</text></navigator>
+      <view class="folio-line">{{note.story}}</view>
+      <view class="folio-nav" wx:if="{{note.total > 1}}">
+        <button disabled="{{note.number === 1}}" data-step="-1" bindtap="turnNote">◀ 上一页</button>
+        <button disabled="{{note.number === note.total}}" data-step="1" bindtap="turnNote">下一页 ▶</button>
+      </view>
+    </block>
+    <view wx:else>▧ 未拆封　旅途剧情 · 散步印章</view>
+  </view>
+
+  <!-- 危机事件 -->
+  <view class="crisis {{crisis.resolved ? 'resolved' : ''}}" wx:if="{{crisis}}">
+    <view class="c-top">
+      <text class="c-title">{{crisis.resolved ? '已化解' : '⚠️ 危机事件'}} · {{crisis.title}}</text>
+      <text class="c-pen">-{{crisis.penalty}} 步</text>
+    </view>
+    <view class="c-desc">{{crisis.desc}}</view>
+    <view class="c-cond">{{crisis.condText}}</view>
+    <view class="c-ops" wx:if="{{!crisis.resolved}}">
+      <button class="btn small {{crisis.met ? 'primary' : ''}}" disabled="{{!crisis.met}}" bindtap="onResolve">
+        {{crisis.met ? '化解' : '条件未满足'}}
+      </button>
+      <button class="btn small ghost" bindtap="onDismiss">用令牌驱散</button>
+    </view>
+  </view>
+
+  <!-- 任务列表 -->
+  <view class="list">
+    <view class="item {{item.done ? 'done' : ''}}" wx:for="{{rows}}" wx:for-item="item" wx:key="id">
+      <view class="i-top">
+        <text class="i-kind {{item.kind === 'intro' ? 'intro' : ''}}">{{item.kind === 'intro' ? '共鸣' : '日常'}}</text>
+        <text class="i-title">{{item.title}}</text>
+        <text class="i-reward">+{{item.reward}}</text>
+      </view>
+      <view class="i-desc">{{item.desc}}</view>
+      <view class="i-cond {{item.met ? 'ok' : ''}}">{{item.met ? '✓ ' : '· '}}{{item.condText}}</view>
+      <button
+        wx:if="{{!item.done}}"
+        class="btn {{item.met ? 'primary' : ''}}"
+        disabled="{{!item.met || busy === item.id}}"
+        loading="{{busy === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="onClaim"
+      >{{item.met ? '领取 +' + item.reward + ' 步' : '条件未满足'}}</button>
+      <view class="done-line" wx:else>已完成</view>
+    </view>
+  </view>
+
+  <view class="foot">日常任务每天零点刷新，奖励为固定步数（不叠加百分比加成）。</view>
+  <view class="foot link" bindtap="onGoSync">去同步步数 →</view>
+</view>

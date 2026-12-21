@@ -1,0 +1,147 @@
+/* pages/color-wall/color-wall.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 20rpx 20rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+.head {
+  position: relative;
+  padding: 6rpx 4rpx 16rpx;
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ybtn {
+  padding: 0 26rpx;
+  font-size: 40rpx;
+  color: #6f6559;
+}
+
+.ynum {
+  font-size: 40rpx;
+  color: #d4af37;
+  letter-spacing: 4rpx;
+}
+
+.sub {
+  margin-top: 6rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.sort {
+  position: absolute;
+  right: 4rpx;
+  top: 10rpx;
+  padding: 6rpx 14rpx;
+  font-size: 24rpx;
+  color: #81c784;
+  border: 2rpx solid #2e6f40;
+}
+
+/* ---------- 12 色墙 ---------- */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.tile {
+  width: calc((100% - 16rpx) / 2);
+  margin-bottom: 16rpx;
+  padding: 14rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.tile.done {
+  border-color: #8c6239;
+  background: #1f1a16;
+}
+
+
+
+.tile-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.t-month-row {
+  display: flex;
+  align-items: center;
+}
+
+.t-month {
+  font-size: 24rpx;
+  color: #6f6559;
+}
+
+.t-now {
+  margin-left: 8rpx;
+  padding: 1rpx 8rpx;
+  font-size: 20rpx;
+  color: #121212;
+  background: #d4af37;
+}
+
+.t-name {
+  font-size: 26rpx;
+  color: #cbbfa6;
+}
+
+.tile.done .t-name {
+  color: #d4af37;
+}
+
+.mini {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8rpx 0;
+  height: 96rpx;
+}
+
+.mini-cell {
+  width: calc(100% / 3);
+  height: calc(100% / 3);
+  border: 1rpx solid #121212;
+  box-sizing: border-box;
+}
+
+.tile-foot {
+  text-align: right;
+}
+
+.t-done {
+  font-size: 24rpx;
+  color: #81c784;
+}
+
+.t-count {
+  font-size: 24rpx;
+  color: #5c4d40;
+}
+
+.tip {
+  margin-top: 6rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #5c4d40;
+  line-height: 1.6;
+}
+
+
+
+

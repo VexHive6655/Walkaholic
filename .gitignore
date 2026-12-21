@@ -1,0 +1,18 @@
+# 依赖
+node_modules/
+miniprogram_npm/
+
+# 微信开发者工具本地私有配置（每台机器不同）
+project.private.config.json
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# 构建产物与临时文件
+dist/
+tmp/
+*.zip.tmp

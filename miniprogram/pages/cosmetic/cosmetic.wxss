@@ -1,0 +1,212 @@
+/* pages/cosmetic/cosmetic.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 20rpx 20rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+.head {
+  padding: 6rpx 4rpx 14rpx;
+}
+
+.title {
+  font-size: 38rpx;
+  color: #d4af37;
+  letter-spacing: 4rpx;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+  line-height: 1.6;
+}
+
+.tok {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #ffd54f;
+}
+
+.tok-num {
+  font-size: 30rpx;
+}
+
+.msg {
+  margin-top: 8rpx;
+  padding: 8rpx 12rpx;
+  font-size: 24rpx;
+  color: #81c784;
+  background: #17231a;
+  border-left: 4rpx solid #2e6f40;
+}
+
+/* ---------- 阶梯进度 ---------- */
+.ladder {
+  margin-top: 6rpx;
+  padding: 14rpx 0 12rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.ld-title {
+  padding: 0 16rpx 10rpx;
+  font-size: 24rpx;
+  color: #d4af37;
+}
+
+.ld-scroll {
+  white-space: nowrap;
+}
+
+.ld-item {
+  display: inline-block;
+  width: 112rpx;
+  margin-left: 12rpx;
+  text-align: center;
+}
+
+.ld-dot {
+  width: 34rpx;
+  height: 34rpx;
+  margin: 0 auto 4rpx;
+  border: 2rpx solid #3d332a;
+}
+
+.ld-name {
+  display: block;
+  font-size: 20rpx;
+  color: #8a7f70;
+}
+
+.ld-bar {
+  display: flex;
+  justify-content: center;
+  margin: 4rpx 0;
+}
+
+.ld-cell {
+  width: 8rpx;
+  height: 12rpx;
+  margin: 0 1rpx;
+  background: #141110;
+  border: 1rpx solid #2e2621;
+}
+
+.ld-cell.on {
+  background: #4caf50;
+  border-color: #4caf50;
+}
+
+.ld-cell.on.m3 { background: #d4af37; border-color: #d4af37; }
+.ld-cell.on.m6 { background: #4fc3f7; border-color: #4fc3f7; }
+.ld-cell.on.m9 { background: #ba68c8; border-color: #ba68c8; }
+
+.ld-cnt {
+  font-size: 18rpx;
+  color: #5c4d40;
+}
+
+.ld-legend {
+  padding: 8rpx 16rpx 0;
+  font-size: 20rpx;
+  color: #6f6559;
+}
+
+/* ---------- 分类 ---------- */
+.tabs {
+  display: flex;
+  margin-top: 16rpx;
+}
+
+.tab {
+  flex: 1;
+  margin-right: 10rpx;
+  padding: 12rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #8a7f70;
+  background: #1a1615;
+  border: 2rpx solid #2e2621;
+}
+
+.tab:last-child {
+  margin-right: 0;
+}
+
+.tab.on {
+  color: #121212;
+  background: #d4af37;
+  border-color: #d4af37;
+}
+
+/* ---------- 外观列表 ---------- */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 14rpx;
+}
+
+.item {
+  width: calc((100% - 12rpx) / 2);
+  margin-bottom: 12rpx;
+  padding: 14rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.item.lock {
+  opacity: 0.42;
+}
+
+.item.on {
+  border-color: #d4af37;
+  background: #241d14;
+}
+
+.it-icon {
+  font-size: 30rpx;
+}
+
+.it-name {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 26rpx;
+  color: #f4e8c1;
+}
+
+.item.on .it-name {
+  color: #ffd54f;
+}
+
+.it-state {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #6f6559;
+}
+
+.swatch {
+  width: 44rpx;
+  height: 44rpx;
+  border: 3rpx solid #3d332a;
+  box-sizing: border-box;
+}
+
+.foot {
+  margin-top: 10rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #81c784;
+  text-decoration: underline;
+}
+
+
+

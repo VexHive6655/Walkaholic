@@ -1,0 +1,46 @@
+<!-- pages/tasks/tasks.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="head-title">行走任务</view>
+    <view class="head-sub">{{doneCount}} / 3 已完成 · 当前《{{activeName}}》第 {{activeDay}} 天</view>
+  </view>
+
+  <view class="list">
+    <view
+      class="card {{item.status}}"
+      wx:for="{{list}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-id="{{it.id}}"
+      bindtap="onPick"
+    >
+      <view class="card-top">
+        <view class="badge badge-{{it.status}}">{{it.statusText}}</view>
+        <text class="idx">NO.{{index + 1}}</text>
+      </view>
+
+      <view class="name">{{it.name}}</view>
+      <view class="en">{{it.en}}</view>
+      <view class="line-text">{{it.line}}</view>
+
+      <view class="meta">
+        <text>{{it.dayText}} · {{it.nodeName}}</text>
+        <text class="pct">{{it.percent}}%</text>
+      </view>
+      <view class="bar"><view class="fill" style="width:{{it.percent}}%"></view></view>
+
+      <view class="actions">
+        <view class="action">{{it.actionText}}</view>
+        <view
+          class="restart"
+          wx:if="{{it.completed}}"
+          data-id="{{it.id}}"
+          catchtap="onRestart"
+        >重新挑战</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="note">{{note}}</view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "progress",
+  "version": "1.0.0",
+  "description": "云端进度存档：按 openid 保存 / 读取旅程进度",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "4.0.3"
+  }
+}

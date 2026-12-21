@@ -1,0 +1,197 @@
+/* pages/map/map.wxss */
+page {
+  background: #f5f7fa;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx 40rpx;
+  background: #f5f7fa;
+  color: #1f2d3d;
+}
+
+/* ---------- 已走距离 ---------- */
+.hero {
+  padding: 26rpx 28rpx 24rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(135deg, #07c160 0%, #0aa66a 100%);
+  color: #ffffff;
+  box-shadow: 0 14rpx 30rpx rgba(7, 193, 96, 0.24);
+}
+
+.hero-label {
+  font-size: 22rpx;
+  opacity: 0.9;
+}
+
+.hero-km {
+  margin-top: 6rpx;
+  font-size: 76rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.unit {
+  margin-left: 8rpx;
+  font-size: 26rpx;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.hero-sub {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  opacity: 0.9;
+}
+
+/* ---------- 分类 ---------- */
+.cats {
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.cat {
+  flex: 1;
+  margin-right: 12rpx;
+  padding: 12rpx 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: #6b7280;
+  background: #ffffff;
+  border: 2rpx solid #e6e9ef;
+  border-radius: 14rpx;
+}
+
+.cat:last-child {
+  margin-right: 0;
+}
+
+.cat.on {
+  color: #ffffff;
+  background: #1f2d3d;
+  border-color: #1f2d3d;
+}
+
+/* ---------- 路线 ---------- */
+.routes {
+  margin-top: 14rpx;
+  white-space: nowrap;
+}
+
+.route {
+  display: inline-block;
+  margin-right: 12rpx;
+  padding: 12rpx 20rpx;
+  background: #ffffff;
+  border: 2rpx solid #e6e9ef;
+  border-radius: 14rpx;
+}
+
+.route.on {
+  border-color: #07c160;
+  background: #e8faf0;
+}
+
+.r-name {
+  font-size: 21rpx;
+  color: #1f2d3d;
+}
+
+.r-km {
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  color: #8a94a6;
+}
+
+/* ---------- 地图 ---------- */
+.map {
+  width: 100%;
+  height: 440rpx;
+  margin-top: 16rpx;
+  border-radius: 20rpx;
+  background: #e8eef5;
+}
+
+/* ---------- 进度 ---------- */
+.panel {
+  margin-top: 16rpx;
+  padding: 20rpx 24rpx 22rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  box-shadow: 0 6rpx 18rpx rgba(31, 45, 61, 0.05);
+}
+
+.ptop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.pname {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.pkm {
+  font-size: 20rpx;
+  color: #8a94a6;
+}
+
+.pfrom {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #b3b9c4;
+}
+
+.bar {
+  margin-top: 14rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: #eef1f5;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #07c160 0%, #12b886 100%);
+  transition: width 0.3s;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  color: #6b7280;
+}
+
+.pct {
+  color: #07c160;
+  font-weight: 600;
+}
+
+.ok {
+  color: #d4af37;
+}
+
+.near {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #1f2d3d;
+}
+
+.note {
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.6;
+  color: #8a94a6;
+}
+
+.tip {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 18rpx;
+  color: #b3b9c4;
+}

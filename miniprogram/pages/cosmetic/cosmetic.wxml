@@ -1,0 +1,94 @@
+<!-- pages/cosmetic/cosmetic.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="title">幻化与赋能</view>
+    <view class="sub">外观与旅程彻底解耦：换任何新旅途，这些滤镜和皮肤都能直接用</view>
+    <view class="tok">🎟️ 降级令牌 <text class="tok-num">{{tokens}}</text></view>
+    <view class="msg" wx:if="{{msg}}">{{msg}}</view>
+  </view>
+
+  <!-- 3·6·9 阶梯进度 -->
+  <view class="ladder">
+    <view class="ld-title">收集进度 · 每 3 张解锁一档</view>
+    <scroll-view class="ld-scroll" scroll-x="{{true}}" show-scrollbar="{{false}}">
+      <view class="ld-item" wx:for="{{ladder}}" wx:for-item="it" wx:key="id">
+        <view class="ld-dot" style="background:{{it.hex}}"></view>
+        <view class="ld-name">{{it.name}}</view>
+        <view class="ld-bar">
+          <view class="ld-cell {{it.count >= 1 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 2 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 3 ? 'on m3' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 4 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 5 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 6 ? 'on m6' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 7 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 8 ? 'on' : ''}}"></view>
+          <view class="ld-cell {{it.count >= 9 ? 'on m9' : ''}}"></view>
+        </view>
+        <view class="ld-cnt">{{it.count}}/9</view>
+      </view>
+    </scroll-view>
+    <view class="ld-legend">3 张 → 斗篷 · 6 张 → 滤镜 + 令牌 · 9 张 → 同伴皮肤 + 令牌</view>
+  </view>
+
+  <!-- 分类 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'weather' ? 'on' : ''}}" data-tab="weather" bindtap="onTab">天气滤镜</view>
+    <view class="tab {{tab === 'cloak' ? 'on' : ''}}" data-tab="cloak" bindtap="onTab">主角斗篷</view>
+    <view class="tab {{tab === 'companion' ? 'on' : ''}}" data-tab="companion" bindtap="onTab">同伴皮肤</view>
+  </view>
+
+  <!-- 天气滤镜 -->
+  <view class="grid" wx:if="{{tab === 'weather'}}">
+    <view
+      class="item {{it.unlocked ? '' : 'lock'}} {{it.equipped ? 'on' : ''}}"
+      wx:for="{{cos.weather}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-kind="weather"
+      data-id="{{it.id}}"
+      bindtap="onEquip"
+    >
+      <text class="it-icon">{{it.icon}}</text>
+      <text class="it-name">{{it.name}}</text>
+      <text class="it-state">{{it.equipped ? '使用中' : (it.unlocked ? '点按装备' : '集满 6 张解锁')}}</text>
+    </view>
+  </view>
+
+  <!-- 主角斗篷 -->
+  <view class="grid" wx:if="{{tab === 'cloak'}}">
+    <view
+      class="item {{it.unlocked ? '' : 'lock'}} {{it.equipped ? 'on' : ''}}"
+      wx:for="{{cos.cloak}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-kind="cloak"
+      data-id="{{it.id}}"
+      bindtap="onEquip"
+    >
+      <view class="swatch" style="background:{{it.color}};border-color:{{it.trim}}"></view>
+      <text class="it-name">{{it.name}}</text>
+      <text class="it-state">{{it.equipped ? '穿着中' : (it.unlocked ? '点按穿上' : '集满 3 张解锁')}}</text>
+    </view>
+  </view>
+
+  <!-- 同伴皮肤 -->
+  <view class="grid" wx:if="{{tab === 'companion'}}">
+    <view
+      class="item {{it.unlocked ? '' : 'lock'}} {{it.equipped ? 'on' : ''}}"
+      wx:for="{{cos.companion}}"
+      wx:for-item="it"
+      wx:key="id"
+      data-kind="companion"
+      data-id="{{it.id}}"
+      bindtap="onEquip"
+    >
+      <view class="swatch" style="background:{{it.robe}};border-color:{{it.trim}}"></view>
+      <text class="it-name">{{it.name}}</text>
+      <text class="it-state">{{it.equipped ? '同行中' : (it.unlocked ? '点按换上' : '集满 9 张解锁')}}</text>
+    </view>
+  </view>
+
+  <view class="foot" bindtap="goColor">去色彩挑战收集照片 →</view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "name": "getProgress",
+  "version": "1.0.0",
+  "description": "只读查询今日步数与累计步数",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "wx-server-sdk": "4.0.3"
+  }
+}

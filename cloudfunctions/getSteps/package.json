@@ -1,0 +1,10 @@
+{
+  "name": "getSteps",
+  "version": "1.0.0",
+  "description": "解密微信运动步数，写入 step_records 并推送到网站 API",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "wx-server-sdk": "4.0.3"
+  }
+}

@@ -1,0 +1,349 @@
+/* pages/quest/quest.wxss */
+page {
+  background: #121212;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f4e8c1;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+.head {
+  padding: 6rpx 4rpx 20rpx;
+}
+
+.title {
+  font-size: 40rpx;
+  color: #d4af37;
+  letter-spacing: 4rpx;
+}
+
+.sub {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #a89f91;
+}
+
+.tip {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6f6559;
+}
+
+/* ---------- 定位状态条 ---------- */
+.geo-bar {
+  margin-bottom: 16rpx;
+  padding: 16rpx 18rpx;
+  background: #171312;
+  border-left: 6rpx solid #3d332a;
+}
+
+.geo-bar.ok {
+  border-left-color: #4caf50;
+}
+
+.geo-bar.fail {
+  border-left-color: #ff9f1c;
+}
+
+.geo-row {
+  display: flex;
+  align-items: center;
+}
+
+.geo-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #6f6559;
+}
+
+.geo-bar.ok .geo-dot {
+  background: #4caf50;
+}
+
+.geo-bar.fail .geo-dot {
+  background: #ff9f1c;
+}
+
+.geo-bar.locating .geo-dot {
+  background: #d4af37;
+}
+
+.geo-main {
+  flex: 1;
+  font-size: 26rpx;
+  color: #f4e8c1;
+}
+
+.geo-act {
+  font-size: 24rpx;
+  color: #81c784;
+  text-decoration: underline;
+}
+
+.geo-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.geo-sub.err {
+  color: #ff9f1c;
+  line-height: 1.5;
+}
+
+.mini {
+  margin-top: 12rpx;
+  width: 100%;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 26rpx;
+  font-family: inherit;
+  background: #2b231c;
+  color: #ffb74d;
+  border: 2rpx solid #8c6239;
+  border-radius: 0;
+}
+
+.mini::after {
+  border: none;
+}
+
+/* ---------- 每个任务的距离 ---------- */
+.geo-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10rpx;
+  padding: 8rpx 12rpx;
+  font-size: 24rpx;
+  color: #cbbfa6;
+  background: #141110;
+  border-left: 4rpx solid #3d332a;
+}
+
+.geo-line.ok {
+  color: #7ddc93;
+  border-left-color: #4caf50;
+}
+
+.geo-line.far {
+  color: #ff9f1c;
+  border-left-color: #8c6239;
+}
+
+.nav {
+  flex: none;
+  margin-left: 12rpx;
+  padding: 2rpx 10rpx;
+  color: #81c784;
+  border: 2rpx solid #2e6f40;
+}
+
+/* ---------- 校准 ---------- */
+.calib {
+  margin-top: 10rpx;
+  padding: 18rpx;
+  background: #171312;
+  border: 3rpx dashed #3d332a;
+}
+
+.calib-title {
+  font-size: 26rpx;
+  color: #d4af37;
+}
+
+.calib-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6f6559;
+}
+
+.calib-count {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+  text-align: center;
+}
+
+.link {
+  color: #81c784;
+  text-decoration: underline;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #8a7f70;
+  border-color: #3d332a;
+}
+
+/* ---------- 任务卡 ---------- */
+.item {
+  margin-bottom: 18rpx;
+  padding: 20rpx 22rpx 18rpx;
+  background: #1a1615;
+  border: 3rpx solid #2e2621;
+}
+
+.item.done {
+  border-color: #3f5b25;
+  opacity: 0.82;
+}
+
+/* 从体验版启动页带参数进来的那个任务 */
+.item.focus {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 4rpx rgba(212, 175, 55, 0.18);
+}
+
+.item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name {
+  font-size: 28rpx;
+  color: #f4e8c1;
+}
+
+.tag {
+  padding: 2rpx 12rpx;
+  font-size: 22rpx;
+  color: #ff9f1c;
+  border: 2rpx solid #8c6239;
+}
+
+.tag-done {
+  color: #5cd67d;
+  border-color: #3f5b25;
+}
+
+.spot {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.reqs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+.req {
+  margin: 0 10rpx 6rpx 0;
+  padding: 3rpx 10rpx;
+  font-size: 22rpx;
+  color: #cbbfa6;
+  background: #141110;
+  border: 2rpx solid #2e2621;
+}
+
+.req.warn {
+  color: #ff9f1c;
+  border-color: #8c6239;
+}
+
+.rewards {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6rpx;
+}
+
+.rw {
+  margin: 4rpx 10rpx 0 0;
+  padding: 3rpx 12rpx;
+  font-size: 22rpx;
+  color: #d4af37;
+  background: #2b231c;
+  border-left: 4rpx solid #8c6239;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  margin-top: 16rpx;
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 26rpx;
+  font-family: inherit;
+  background: #2e2621;
+  color: #f4e8c1;
+  border: 3rpx solid #5c4d40;
+  border-radius: 0;
+}
+
+.btn.primary {
+  background: #1b5e20;
+  border-color: #4caf50;
+  color: #ffffff;
+}
+
+.btn::after {
+  border: none;
+}
+
+.done-line {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #5cd67d;
+  text-align: center;
+}
+
+.foot {
+  margin-top: 10rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #5c4d40;
+}
+
+
+/* 系列任务提示（深大系列） */
+.grp {
+  margin-top: 4rpx;
+  padding: 4rpx 10rpx;
+  font-size: 22rpx;
+  color: #81c784;
+  background: #17231a;
+  border-left: 4rpx solid #2e6f40;
+}
+
+
+
+
+/* 地点行 + 导航 */
+.spot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.spot-row .spot {
+  margin-top: 0;
+  flex: 1;
+}
+
+.nav {
+  flex: none;
+  margin-left: 12rpx;
+  padding: 4rpx 14rpx;
+  font-size: 22rpx;
+  color: #81c784;
+  border: 2rpx solid #2e6f40;
+}
+
+/* 步数差提示 */
+.steps-tip {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #ff9f1c;
+}
