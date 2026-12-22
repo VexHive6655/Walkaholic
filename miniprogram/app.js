@@ -25,6 +25,7 @@ App({
     }
 
     this.globalData.cloudOk=false
+    require('./utils/cloud-ready').setReady(false)
     if (!CLOUD_ENV_ID || journey.isDemo()) return
     const cloudOptions = { traceUser: true, env:CLOUD_ENV_ID }
 
@@ -33,9 +34,11 @@ App({
     try {
       wx.cloud.init(cloudOptions)
       this.globalData.cloudOk = true
+      require('./utils/cloud-ready').setReady(true)
       console.log('[walk-journey] cloud.init ok, env =', CLOUD_ENV_ID || '(默认环境)')
     } catch (err) {
       this.globalData.cloudOk = false
+      require('./utils/cloud-ready').setReady(false)
       console.error('[walk-journey] cloud.init 失败，已降级为本地模式：', err)
       wx.showModal({
         title: '云开发未就绪',
