@@ -8,6 +8,7 @@ const colorChallenge = require('./journey/color-challenge')
 const trials = require('./journey/trials')
 const cosmetics = require('./journey/cosmetics')
 const archive = require('./journey/archive')
+const cities = require('./journey/cities')
 const equipView = require('./utils/equip-view')
 
 App({
@@ -120,6 +121,7 @@ App({
     trials.setDemo(true)
     cosmetics.setDemo(true)
     archive.setDemo(true)
+    cities.setDemo(true)
     equipView.setDemo(true)
     console.log('[walk-journey] 已进入体验模式（演示数据，不影响真实进度）')
   },
@@ -131,6 +133,7 @@ App({
     trials.setDemo(false)
     cosmetics.setDemo(false)
     archive.setDemo(false)
+    cities.setDemo(false)
     equipView.setDemo(false)
     wx.reLaunch({ url: '/pages/welcome/welcome' })
   },

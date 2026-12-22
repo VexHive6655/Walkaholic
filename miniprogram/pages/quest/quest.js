@@ -3,7 +3,7 @@
 // 不校验地理位置、不设时段：只要满足「当日步数 + 拍照」就能打卡。
 // 地点只作为展示和导航用（wx.openLocation 不需要定位权限）。
 const journey = require('../../journey/index')
-const tasksMod = require('../../journey/tasks')
+const cities = require('../../journey/cities')
 const { formatNumber } = require('../../utils/util')
 
 Page({
@@ -13,7 +13,10 @@ Page({
     total: 0,
     themeName: '',
     todaySteps: 0,
-    busy: ''
+    busy: '',
+    cityName: '',
+    cityNames: [],
+    cityIndex: 0
   },
 
   onLoad(query) {
@@ -64,8 +67,20 @@ Page({
       done: quests.filter(function (q) { return q.done }).length,
       total: quests.length,
       themeName: snap.theme ? snap.theme.name : '',
-      todaySteps: todaySteps
+      todaySteps: todaySteps,
+      cityName: snap.city ? snap.city.name : '',
+      cityNames: (snap.city && snap.city.list ? snap.city.list : []).map(function (c) { return c.name }),
+      cityIndex: snap.city ? snap.city.index : 0
     })
+  },
+
+  // 选择城市（只改展示地点，不申请定位权限）
+  onPickCity(e) {
+    const idx = Number(e.detail.value)
+    const c = cities.list()[idx]
+    if (!c || cities.current() === c.id) return
+    cities.setCurrent(c.id)
+    this.refresh()
   },
 
   // 导航过去（只读坐标，不申请定位权限）
@@ -73,9 +88,8 @@ Page({
     const id = e.currentTarget.dataset.id
     const q = this.data.quests.filter(function (x) { return x.id === id })[0]
     if (!q) return
-    const task = tasksMod.byId(id)
-    const g = (task && task.geo) || null
-    if (!g) {
+    const g = q.geo || null
+    if (!g || typeof g.latitude !== 'number' || typeof g.longitude !== 'number') {
       wx.showToast({ title: '这个任务没有坐标', icon: 'none' })
       return
     }

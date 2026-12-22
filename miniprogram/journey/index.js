@@ -17,6 +17,7 @@ const rewards = require('./rewards')
 const log = require('./log')
 const store = require('./store')
 const tasksMod = require('./tasks')
+const cities = require('./cities')
 const spots = require('./spots')
 const walk = require('./walk')
 const notes = require('./field-notes')
@@ -329,7 +330,27 @@ function snapshot(now) {
     }
   })
 
-  const quests = tasksMod.list(j, t)
+  // 支线任务按当前城市解析：地点名 / 导航坐标 / 标题 / 拍照提示 / 同组文案
+  const cityId = cities.current()
+  const cityName = cities.nameOf(cityId)
+  const quests = tasksMod.list(j, t).map(function (q) {
+    const key = cities.spotKeyFor(q)
+    const sp = key ? cities.spotFor(cityId, key) : null
+    if (!sp) return q
+    const out = Object.assign({}, q, {
+      cityId: cityId,
+      cityName: cityName,
+      groupText: cities.groupText(cityId, q.group),
+      subtitle: sp.name,
+      spot: sp.name,
+      geo: { latitude: sp.lat, longitude: sp.lng }
+    })
+    const title = cities.taskTitle(cityId, q.id)
+    const hint = cities.taskHint(cityId, q.id)
+    if (title) out.title = title
+    if (hint && out.photo) out.photo = Object.assign({}, out.photo, { hint: hint })
+    return out
+  })
   const today = j.daily && j.daily.date === todayStr(t) ? j.daily : {}
   const dates = (root.fieldNotes || {})[root.active] || []
   return {
@@ -368,6 +389,7 @@ function snapshot(now) {
     // 打卡任务（计时 + 拍照）
     walk: walk.status(j, t),
     pendingWalks: walk.pending(root.active, j),
+    city: { id: cityId, name: cityName, index: cities.indexOf(cityId), list: cities.list() },
     tasks: quests,
     quests: quests,
     startedAt: j.startedAt,

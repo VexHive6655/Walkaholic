@@ -4,6 +4,13 @@
   <view class="head">
     <view class="title">支线任务</view>
     <view class="sub">《{{themeName}}》· 已完成 {{done}} / {{total}} · 今日 {{todaySteps}} 步</view>
+    <view class="city-row">
+      <text class="city-label">所在城市</text>
+      <picker mode="selector" range="{{cityNames}}" value="{{cityIndex}}" bindchange="onPickCity">
+        <view class="city-pick">📍 {{cityName}} ▾</view>
+      </picker>
+      <text class="city-note">地点按城市显示 · 手动选择，不读取定位</text>
+    </view>
     <view class="tip">今日打卡剩 {{quota.left}} / {{quota.limit}} 次 · 与景点计时共用，北京时间零点刷新。无需定位。拍照收集纪念章；带「天象」奖励的支线完成后可在旅程页切换天气，人物、物品与特殊天象请去旅途页的委托板。</view>
   </view>
 
@@ -18,7 +25,7 @@
         <text class="spot">📍 {{item.spot}}</text>
         <text class="nav" catchtap="onNavigate" data-id="{{item.id}}">导航</text>
       </view>
-      <view class="grp" wx:if="{{item.group}}">深大系列 · 每天只能打一个点</view>
+      <view class="grp" wx:if="{{item.group}}">{{item.groupText || '校园系列'}} · 每天只能打一个点</view>
 
       <view class="reqs">
         <text class="req {{item.stepsOk ? '' : 'warn'}}">当天 ≥ {{item.stepsText}} 步</text>

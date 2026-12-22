@@ -34,6 +34,35 @@ page {
   color: #5c4d40;
 }
 
+/* ---------- 城市选择（手动，不申请定位） ---------- */
+.city-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.city-label {
+  font-size: 24rpx;
+  color: #8a7f70;
+}
+
+.city-pick {
+  padding: 8rpx 18rpx;
+  border: 1rpx solid #3a3429;
+  border-radius: 999rpx;
+  background: #1c1a15;
+  color: #d4af37;
+  font-size: 26rpx;
+  letter-spacing: 1rpx;
+}
+
+.city-note {
+  font-size: 22rpx;
+  color: #6f6559;
+}
+
 /* ---------- 卡片 ---------- */
 .card {
   margin-bottom: 16rpx;

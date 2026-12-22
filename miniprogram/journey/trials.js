@@ -5,6 +5,7 @@
 // 存储：walkaholic_trial_v1（与色彩/旅程都分开）
 const S = require('./spectrum')
 const cc = require('./color-challenge')
+const cities = require('./cities')
 
 const KEY = 'walkaholic_trial_v1'
 const VERSION = 1
@@ -163,9 +164,11 @@ function list(now, colorState) {
   const state = load()
   const done = (colorState && colorState.done) || colorDoneMap(t)
 
+  const cityId = cities.current()
   return TRIALS.map(function (x) {
     const rec = state.records[recordKey(x.id, y)]
     const colorFinished = !!done[x.colorId]
+    const ct = cities.trialFor(cityId, x.id)
     return Object.assign({}, x, {
       unlocked: colorFinished,
       done: !!rec,
@@ -173,7 +176,11 @@ function list(now, colorState) {
       photo: rec ? rec.photo : '',
       verifySteps: rec ? rec.steps : 0,
       isCurrentMonth: x.month === (new Date(t).getMonth() + 1),
-      colorName: S.byId(x.colorId) ? S.byId(x.colorId).name : ''
+      colorName: S.byId(x.colorId) ? S.byId(x.colorId).name : '',
+      place: (ct && ct.place) || x.place,
+      metro: (ct && ct.metro) || x.metro,
+      goal: (ct && ct.goal) || x.goal,
+      inspiration: (ct && ct.inspiration) || x.inspiration
     })
   })
 }

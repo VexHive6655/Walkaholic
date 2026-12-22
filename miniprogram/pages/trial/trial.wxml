@@ -4,6 +4,13 @@
   <view class="head">
     <view class="title">色彩试炼</view>
     <view class="sub">集满某个色系的 9 张照片，解锁对应月份的地区打卡试炼</view>
+    <view class="city-row">
+      <text class="city-label">所在城市</text>
+      <picker mode="selector" range="{{cityNames}}" value="{{cityIndex}}" bindchange="onPickCity">
+        <view class="city-pick">📍 {{cityName}} ▾</view>
+      </picker>
+      <text class="city-note">地点按城市显示 · 手动选择，不读取定位</text>
+    </view>
     <view class="stat">今年已完成 {{stats.done}} / {{stats.total}}</view>
   </view>
 

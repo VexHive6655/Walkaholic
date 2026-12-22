@@ -19,3 +19,4 @@
 |T16|bg2d v7 背景接入 + 可解锁天象（任务/任务链）|T15|主控 v4-pro|bg2d、weather、game、board、quest、tasks、commissions、scripts、stamps|本地通过|32 组模拟 + lint/audit/full-run 通过；需重新部署 commissions 云函数；待真机复核渲染帧率与天象切换|
 |T17|bgAssets 扩展素材库接入（地面物件/天空彩蛋/扩展地标/FX）|T16|主控 v4-pro|bgAssets、bg2d、game、scripts|本地通过|33 组模拟全通过；扩展地标支持显式 shape 与每世界中景；待真机复核画面密度与帧率|
 |T18|登录欢迎页 + 头像云存储持久化 + 旅途统计像素地图 + 按钮适配|T17|主控|welcome、user、profile、step-sync、map、pixel-map、game/index 样式|本地通过|34 组 sim 全绿（新增 welcome-sim）；待开发者工具真机验收|
+|T19|多城市景点映射（首期：深圳 / 北京 / 重庆）：支线任务与色彩试炼按城市解析地点|T17（可并行）|主控|journey/cities、journey/index、journey/trials、pages/quest、pages/trial、app、scripts|本地通过|新增 journey/cities.js：3 城 × 12 地点（名称+坐标）、16 个支线拍照提示与 3 个标题按城市覆盖、试炼 0–10 的地点/地铁/目标/灵感覆盖（11 通用）；quest/trial 页新增手动城市选择（不申请定位）并本地记忆；35 组模拟通过（新增 cities-sim.js），lint-decl/audit 通过；待真机复核选择器样式与北京/重庆坐标（人工近似）；未部署|

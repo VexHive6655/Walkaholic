@@ -3,6 +3,7 @@ const journey = require('../../journey/index')
 const cc = require('../../journey/color-challenge')
 const trials = require('../../journey/trials')
 const trip = require('../../journey/trip')
+const cities = require('../../journey/cities')
 const werun = require('../../utils/werun')
 const { formatNumber } = require('../../utils/util')
 
@@ -21,7 +22,10 @@ Page({
     busy: '',
     active: null,       // 进行中的行程
     elapsedText: '00:00',
-    stepHint: ''
+    stepHint: '',
+    cityName: '',
+    cityNames: [],
+    cityIndex: 0
   },
 
   onShow() {
@@ -66,13 +70,26 @@ Page({
       })
     })
 
+    const cityId = cities.current()
     this.setData({
       list: list,
       stats: trials.stats(now),
       active: active,
-      stepText: snap ? formatNumber(snap.todayRaw || 0) : '0'
+      stepText: snap ? formatNumber(snap.todayRaw || 0) : '0',
+      cityName: cities.nameOf(cityId),
+      cityNames: cities.list().map(function (c) { return c.name }),
+      cityIndex: cities.indexOf(cityId)
     })
     if (active) this.tick()
+  },
+
+  // 选择城市（只改展示地点，不申请定位权限）
+  onPickCity(e) {
+    const idx = Number(e.detail.value)
+    const c = cities.list()[idx]
+    if (!c || cities.current() === c.id) return
+    cities.setCurrent(c.id)
+    this.refresh()
   },
 
   /* ---------- 计时 ---------- */
