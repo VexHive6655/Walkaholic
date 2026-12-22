@@ -179,7 +179,8 @@ Page({
       const canvas = res[0].node
       const ctx = canvas.getContext('2d')
       const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()
-      const dpr = Math.min(3, (info && info.pixelRatio) || 2)
+      // DPR 上限 2：DPR=3 时画布像素是 2x 的 2.25 倍，拖动/重绘明显更慢；像素风地图 2x 已足够清晰
+      const dpr = Math.min(2, (info && info.pixelRatio) || 2)
       canvas.width = Math.max(1, Math.floor(res[0].width * dpr))
       canvas.height = Math.max(1, Math.floor(res[0].height * dpr))
       that.mapCanvas = canvas
