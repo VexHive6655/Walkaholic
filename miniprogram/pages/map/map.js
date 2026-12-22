@@ -88,11 +88,18 @@ Page({
   onReady() {
     this._onWindowResize = this.onWindowResize.bind(this)
     if (wx.onWindowResize) wx.onWindowResize(this._onWindowResize)
+    this._tick = 0
+    this._mapCache = {}
     this.initPixelMap()
   },
 
   onUnload() {
+    this.stopAnim()
     if (wx.offWindowResize && this._onWindowResize) wx.offWindowResize(this._onWindowResize)
+  },
+
+  onHide() {
+    this.stopAnim()
   },
 
   onWindowResize() {
@@ -101,12 +108,32 @@ Page({
 
   onShow() {
     this.refresh()
+    this.startAnim()
+  },
+
+  // 画面动效：浪花 / 风车 / 呼吸光标 / 白云（登山等高线底图保持静态，只在手势时重绘）
+  startAnim() {
+    if (this._animTimer) return
+    const that = this
+    this._animTimer = setInterval(function () {
+      const st = that._mapData
+      if (!st || !st.route || st.route.cat === 'mountain') return
+      that._tick = (that._tick || 0) + 1
+      that.paintMap()
+    }, 130)
+  },
+
+  stopAnim() {
+    if (this._animTimer) {
+      clearInterval(this._animTimer)
+      this._animTimer = null
+    }
   },
 
   // ---------- 高精细度像素地图 canvas ----------
   initPixelMap() {
     const that = this
-    wx.createSelectorQuery().in(this).select('#pixelmap').fields({ node: true, size: true }).exec(function (res) {
+    wx.createSelectorQuery().in(this).select('#pixelmap').fields({ node: true, size: true, rect: true }).exec(function (res) {
       if (!res || !res[0] || !res[0].node) return
       const canvas = res[0].node
       const ctx = canvas.getContext('2d')
@@ -119,6 +146,10 @@ Page({
       that.mapDpr = dpr
       that.mapW = res[0].width
       that.mapH = res[0].height
+      that.mapRect = { left: res[0].left || 0, top: res[0].top || 0 }
+      // 相机（缩放 / 拖动）在画布尺寸变化时重建（回到 1.0x 居中）
+      if (!that.mapCam) that.mapCam = pixelMap.createMapCamera(that.mapW, that.mapH)
+      else that.mapCam.resize(that.mapW, that.mapH)
 
       if (!that.mapImage && !that.mapImageFailed) {
         try {
@@ -145,7 +176,10 @@ Page({
       split: st.split,
       done: st.done,
       passedIndex: st.passedIndex,
-      image: this.mapImage
+      image: this.mapImage,
+      cam: this.mapCam,
+      tick: this._tick || 0,
+      cache: this._mapCache || (this._mapCache = {})
     }
     if (st.route.cat === 'mountain') pixelMap.paintTopo(ctx, opts)
     else pixelMap.paintWorld(ctx, opts)
@@ -274,6 +308,11 @@ Page({
     }
     applyView()
 
+    // 换路线：相机回到 1.0x 居中
+    if (this.mapCam && this._mapRouteId !== route.id) {
+      this.mapCam.reset()
+      this._mapRouteId = route.id
+    }
     // 像素地图：缓存这条线的拆分结果，等 canvas ready / 图片加载好 / 切换路线时重绘
     this._mapData = { route: route, split: split, done: done, passedIndex: split.passedIndex || 0 }
     this.paintMap()
@@ -298,6 +337,70 @@ Page({
     const id = e.detail.markerId
     const m = this.data.markers.filter(function (x) { return x.id === id })[0]
     if (m && m.callout) wx.showToast({ title: m.callout.content, icon: 'none' })
+  },
+
+  /* ---------- 像素地图手势：双指缩放 1.0x~3.5x / 单指拖动 / 重置视角 ---------- */
+  touchDist(t) {
+    const dx = (t[0].clientX || 0) - (t[1].clientX || 0)
+    const dy = (t[0].clientY || 0) - (t[1].clientY || 0)
+    return Math.sqrt(dx * dx + dy * dy)
+  },
+
+  onTouchStart(e) {
+    const that = this
+    try {
+      wx.createSelectorQuery().in(this).select('#pixelmap').boundingClientRect(function (rect) {
+        if (rect) that.mapRect = { left: rect.left, top: rect.top }
+      }).exec()
+    } catch (err) { /* ignore */ }
+    const t = (e && e.touches) || []
+    if (t.length === 1) {
+      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      this._lastPinch = 0
+    } else if (t.length >= 2) {
+      this._lastPinch = this.touchDist(t)
+      this._lastTouch = null
+    }
+  },
+
+  onTouchMove(e) {
+    const cam = this.mapCam
+    const t = (e && e.touches) || []
+    if (!cam || !t.length) return
+    if (t.length === 1 && this._lastTouch) {
+      cam.pan(t[0].clientX - this._lastTouch.x, t[0].clientY - this._lastTouch.y)
+      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      this.paintMap()
+    } else if (t.length >= 2) {
+      const dist = this.touchDist(t)
+      if (this._lastPinch > 0 && dist > 0) {
+        const rect = this.mapRect || { left: 0, top: 0 }
+        const midX = ((t[0].clientX + t[1].clientX) / 2) - rect.left
+        const midY = ((t[0].clientY + t[1].clientY) / 2) - rect.top
+        cam.zoomAt(dist / this._lastPinch, midX, midY)
+        this.paintMap()
+      }
+      this._lastPinch = dist
+      this._lastTouch = null
+    }
+  },
+
+  onTouchEnd(e) {
+    const t = (e && e.touches) || []
+    if (t.length === 1) {
+      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      this._lastPinch = 0
+    } else {
+      this._lastTouch = null
+      this._lastPinch = 0
+    }
+  },
+
+  onResetView() {
+    if (this.mapCam) {
+      this.mapCam.reset()
+      this.paintMap()
+    }
   },
 
   onBack() {

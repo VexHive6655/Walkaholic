@@ -1,6 +1,8 @@
 {
-  "navigationBarTitleText": "你走了多远",
-  "navigationBarBackgroundColor": "#ffffff",
-  "navigationBarTextStyle": "black",
+  "navigationBarTitleText": "我走了多远",
+  "navigationBarBackgroundColor": "#183630",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#183630",
+  "backgroundTextStyle": "light",
   "usingComponents": {}
 }

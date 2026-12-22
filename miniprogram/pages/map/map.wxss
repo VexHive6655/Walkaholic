@@ -1,65 +1,93 @@
-/* pages/map/map.wxss */
+/* pages/map/map.wxss —— 我走了多远
+   视觉体系同「旅途统计」「旅途委托板」：墨绿底 + 羊皮纸卡片 + 硬边像素阴影
+   （设计令牌见 app.wxss：--bg-deep / --bg-panel / --paper-bg / --accent-gold …） */
 page {
-  background: #f5f7fa;
+  background: #183630;
 }
 
-.page {
+.map-page {
   min-height: 100vh;
-  padding: 24rpx 24rpx 40rpx;
-  background: #f5f7fa;
-  color: #1f2d3d;
+  box-sizing: border-box;
+  padding: 24rpx 24rpx 48rpx;
+  background-color: var(--bg-deep, #183630);
+  color: var(--ink-light, #f0e6ce);
+  font-family: "Courier New", Consolas, monospace;
 }
 
-/* ---------- 已走距离 ---------- */
-.hero {
-  padding: 26rpx 28rpx 24rpx;
-  border-radius: 26rpx;
-  background: linear-gradient(135deg, #07c160 0%, #0aa66a 100%);
-  color: #ffffff;
-  box-shadow: 0 14rpx 30rpx rgba(7, 193, 96, 0.24);
+/* ====== 已走距离 Hero ====== */
+.hero-panel {
+  background-color: var(--bg-panel, #1f453d);
+  border: 4rpx solid var(--ink-outline, #231f34);
+  box-shadow: 6rpx 6rpx 0 var(--bg-shadow, #0f2420);
+  padding: 28rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
 }
 
 .hero-label {
-  font-size: 22rpx;
-  opacity: 0.9;
-}
-
-.hero-km {
-  margin-top: 6rpx;
-  font-size: 76rpx;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.unit {
-  margin-left: 8rpx;
   font-size: 26rpx;
-  font-weight: 400;
-  opacity: 0.9;
+  color: var(--ink-light-dim, #9db0a8);
 }
 
-.hero-sub {
-  margin-top: 6rpx;
-  font-size: 20rpx;
-  opacity: 0.9;
+.hero-badge {
+  background-color: var(--bg-shadow, #0f2420);
+  border: 2rpx solid var(--accent-gold-dark, #b88a2e);
+  color: var(--accent-gold, #e8b858);
+  font-size: 22rpx;
+  padding: 4rpx 14rpx;
 }
 
-/* ---------- 分类 ---------- */
+.hero-steps {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 18rpx;
+}
+
+.hero-steps-num {
+  font-size: 76rpx;
+  font-weight: bold;
+  line-height: 1.1;
+  letter-spacing: 2rpx;
+  color: var(--accent-gold, #e8b858);
+  text-shadow: 4rpx 4rpx 0 var(--bg-shadow, #0f2420);
+}
+
+.hero-steps-unit {
+  margin-left: 12rpx;
+  font-size: 26rpx;
+  color: var(--ink-light, #f0e6ce);
+}
+
+.hero-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: var(--ink-light-dim, #9db0a8);
+}
+
+/* ====== 分类标签 ====== */
 .cats {
   display: flex;
-  margin-top: 20rpx;
 }
 
 .cat {
   flex: 1;
-  margin-right: 12rpx;
+  min-width: 0;
+  margin-right: 10rpx;
   padding: 12rpx 0;
   text-align: center;
   font-size: 22rpx;
-  color: #6b7280;
-  background: #ffffff;
-  border: 2rpx solid #e6e9ef;
-  border-radius: 14rpx;
+  color: var(--ink-light-dim, #9db0a8);
+  background-color: var(--bg-panel, #1f453d);
+  border: 3rpx solid var(--ink-outline, #231f34);
+  box-shadow: 3rpx 3rpx 0 var(--bg-shadow, #0f2420);
+  white-space: nowrap;
 }
 
 .cat:last-child {
@@ -67,49 +95,57 @@ page {
 }
 
 .cat.on {
-  color: #ffffff;
-  background: #1f2d3d;
-  border-color: #1f2d3d;
+  color: var(--ink-outline, #231f34);
+  background-color: var(--accent-gold, #e8b858);
+  font-weight: bold;
 }
 
-/* ---------- 路线 ---------- */
+/* ====== 具体路线 ====== */
 .routes {
   margin-top: 14rpx;
   white-space: nowrap;
 }
 
 .route {
-  display: inline-block;
-  margin-right: 12rpx;
-  padding: 12rpx 20rpx;
-  background: #ffffff;
-  border: 2rpx solid #e6e9ef;
-  border-radius: 14rpx;
+  display: inline-flex;
+  flex-direction: column;
+  margin-right: 10rpx;
+  padding: 10rpx 18rpx;
+  background-color: var(--bg-panel, #1f453d);
+  border: 3rpx solid var(--ink-outline, #231f34);
+  box-shadow: 3rpx 3rpx 0 var(--bg-shadow, #0f2420);
 }
 
 .route.on {
-  border-color: #07c160;
-  background: #e8faf0;
+  background-color: var(--paper-inner, #e7d5a8);
 }
 
 .r-name {
   font-size: 21rpx;
-  color: #1f2d3d;
+  color: var(--ink-light, #f0e6ce);
 }
 
 .r-km {
   margin-top: 2rpx;
   font-size: 18rpx;
-  color: #8a94a6;
+  color: var(--ink-light-dim, #9db0a8);
 }
 
-/* ---------- 地图：高精细度像素画风（canvas） ---------- */
+.route.on .r-name {
+  color: var(--ink-dark, #2b241d);
+  font-weight: bold;
+}
+
+.route.on .r-km {
+  color: var(--ink-muted, #6e6250);
+}
+
+/* ====== 像素地图（canvas） ====== */
 .atlas {
   margin-top: 16rpx;
-  background: #081a24;
-  border: 4rpx solid #3d4c44;
-  border-radius: 6rpx;
-  box-shadow: 0 12rpx 30rpx rgba(8, 30, 36, 0.22);
+  background-color: var(--bg-shadow, #0f2420);
+  border: 4rpx solid var(--ink-outline, #231f34);
+  box-shadow: 6rpx 6rpx 0 var(--bg-shadow, #0f2420);
   overflow: hidden;
   font-family: "Courier New", Consolas, monospace;
 }
@@ -119,8 +155,8 @@ page {
   align-items: baseline;
   justify-content: space-between;
   padding: 14rpx 20rpx;
-  background: #0d2632;
-  border-bottom: 2rpx solid #1d4c58;
+  background-color: var(--bg-panel, #1f453d);
+  border-bottom: 2rpx solid var(--ink-outline, #231f34);
 }
 
 .atlas-title {
@@ -128,13 +164,13 @@ page {
   font-size: 20rpx;
   font-weight: bold;
   letter-spacing: 2rpx;
-  color: #8fd3ff;
+  color: var(--accent-gold, #e8b858);
 }
 
 .atlas-sub {
   margin-left: 16rpx;
   font-size: 20rpx;
-  color: #e8d9a8;
+  color: var(--ink-light-dim, #9db0a8);
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
@@ -143,7 +179,7 @@ page {
 
 .atlas-frame {
   position: relative;
-  background: #06131c;
+  background-color: var(--bg-deep, #183630);
   line-height: 0;
 }
 
@@ -151,7 +187,7 @@ page {
   display: block;
   width: 100%;
   height: 560rpx;
-  background: #0a1b27;
+  background-color: var(--bg-deep, #183630);
 }
 
 .atlas-foot {
@@ -159,8 +195,8 @@ page {
   flex-wrap: wrap;
   align-items: center;
   padding: 12rpx 20rpx;
-  background: #0b1f2a;
-  border-top: 2rpx solid #1d4c58;
+  background-color: var(--bg-panel, #1f453d);
+  border-top: 2rpx solid var(--ink-outline, #231f34);
 }
 
 .lg {
@@ -171,17 +207,37 @@ page {
 }
 
 .lg-done { color: #ffd166; }
-.lg-todo { color: #cfc1a1; }
-.lg-cur { color: #fff2bf; }
-.lg-tip { margin-left: auto; margin-right: 0; font-size: 18rpx; color: #71909c; }
+.lg-todo { color: #f4e8c1; }
+.lg-cur { color: #ffe066; }
 
-/* ---------- 进度 ---------- */
-.panel {
-  margin-top: 16rpx;
-  padding: 20rpx 24rpx 22rpx;
-  background: #ffffff;
-  border-radius: 22rpx;
-  box-shadow: 0 6rpx 18rpx rgba(31, 45, 61, 0.05);
+.lg-reset {
+  margin-left: auto;
+  padding: 4rpx 14rpx;
+  font-size: 20rpx;
+  color: var(--accent-gold, #e8b858);
+  background-color: var(--bg-shadow, #0f2420);
+  border: 2rpx solid var(--accent-gold-dark, #b88a2e);
+}
+
+.atlas-hint {
+  padding: 8rpx 20rpx 12rpx;
+  font-size: 18rpx;
+  color: var(--ink-light-dim, #9db0a8);
+  background-color: var(--bg-panel, #1f453d);
+}
+
+/* ====== 进度：羊皮纸卡 ====== */
+.pixel-card {
+  margin-top: 24rpx;
+  background-color: var(--paper-bg, #f3e6c4);
+  border: 4rpx solid var(--ink-outline, #231f34);
+  box-shadow: 6rpx 6rpx 0 var(--bg-shadow, #0f2420);
+  padding: 8rpx;
+}
+
+.pixel-card-inner {
+  border: 2rpx solid var(--paper-dark, #cbb98c);
+  padding: 20rpx 24rpx;
 }
 
 .ptop {
@@ -191,34 +247,34 @@ page {
 }
 
 .pname {
-  font-size: 28rpx;
-  font-weight: 600;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: var(--ink-dark, #2b241d);
 }
 
 .pkm {
-  font-size: 20rpx;
-  color: #8a94a6;
+  font-size: 22rpx;
+  color: var(--ink-muted, #6e6250);
 }
 
 .pfrom {
   margin-top: 4rpx;
-  font-size: 19rpx;
-  color: #b3b9c4;
+  font-size: 20rpx;
+  color: var(--ink-muted, #6e6250);
 }
 
 .bar {
   margin-top: 14rpx;
-  height: 14rpx;
-  border-radius: 999rpx;
-  background: #eef1f5;
+  height: 16rpx;
+  box-sizing: border-box;
+  background-color: var(--bg-shadow, #0f2420);
+  border: 2rpx solid var(--ink-outline, #231f34);
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  border-radius: 999rpx;
-  background: linear-gradient(90deg, #07c160 0%, #12b886 100%);
-  transition: width 0.3s;
+  background-color: var(--accent-gold, #e8b858);
 }
 
 .prow {
@@ -226,35 +282,40 @@ page {
   align-items: center;
   justify-content: space-between;
   margin-top: 10rpx;
-  font-size: 21rpx;
-  color: #6b7280;
+  font-size: 22rpx;
+  color: var(--ink-muted, #6e6250);
 }
 
 .pct {
-  color: #07c160;
-  font-weight: 600;
+  color: var(--accent-green, #4d8c6a);
+  font-weight: bold;
 }
 
 .ok {
-  color: #d4af37;
+  color: var(--accent-green, #4d8c6a);
+  font-weight: bold;
 }
 
 .near {
   margin-top: 8rpx;
-  font-size: 20rpx;
-  color: #1f2d3d;
+  font-size: 22rpx;
+  color: var(--ink-dark, #2b241d);
 }
 
 .note {
   margin-top: 6rpx;
-  font-size: 19rpx;
+  font-size: 20rpx;
   line-height: 1.6;
-  color: #8a94a6;
+  color: var(--ink-muted, #6e6250);
 }
 
+/* ====== 提示 ====== */
 .tip {
-  margin-top: 16rpx;
-  text-align: center;
-  font-size: 18rpx;
-  color: #b3b9c4;
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  background-color: var(--bg-panel, #1f453d);
+  border: 2rpx dashed var(--accent-green, #4d8c6a);
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--ink-light, #f0e6ce);
 }
