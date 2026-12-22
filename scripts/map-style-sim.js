@@ -180,6 +180,34 @@ ok(!threw5, '3.5x 登山等高线也能正常绘制', threw5)
 ok(c5.calls.stroke >= 2, '3.5x 登山线出现矢量等高线 + 矢量图标（stroke ' + c5.calls.stroke + '）')
 ok(Math.abs(c5.calls.fillRect - c4.calls.fillRect) / Math.max(1, c4.calls.fillRect) < 0.6, '等高线网格按屏幕像素恒定采样（低/高倍 fillRect 量级一致）')
 
+console.log('=== 4b. 手势快速帧：拖动时降负载，松手后补全细节 ===')
+const cFastW = makeCtx()
+let threwFW = ''
+try {
+  const camFW = PM.createMapCamera(340, 280)
+  camFW.zoomAt(3.5, 170, 140)
+  PM.paintWorld(cFastW, { W: 340, H: 280, route: eur, split: split, done: false, passedIndex: 1, image: {}, cam: camFW, tick: 100, cache: {}, fast: true })
+} catch (e) { threwFW = e.message }
+ok(!threwFW, '世界地图手势快速帧可正常绘制', threwFW)
+ok(cFastW.calls.stroke < c3.calls.stroke && cFastW.calls.fill === 0, '世界地图快速帧跳过海岸线/矢量地形（stroke ' + cFastW.calls.stroke + ' < ' + c3.calls.stroke + '，fill ' + cFastW.calls.fill + '）')
+ok(cFastW.calls.bezier >= 2, '快速帧仍保留矢量路线（不丢路线信息）')
+ok(cFastW.calls.fillText === 0, '快速帧不画文字标签（fillText 0）')
+const cFastT = makeCtx()
+let threwFT = ''
+try {
+  const camFT = PM.createMapCamera(340, 280)
+  camFT.zoomAt(3.5, 170, 140)
+  PM.paintTopo(cFastT, {
+    W: 340, H: 280, route: kal,
+    split: { done: [kal.points[0]], todo: kal.points.slice(), cur: kal.points[0], passedIndex: 0 },
+    done: false, passedIndex: 0, cam: camFT, tick: 5, cache: {}, fast: true
+  })
+} catch (e) { threwFT = e.message }
+ok(!threwFT, '登山手势快速帧可正常绘制', threwFT)
+ok(cFastT.calls.fillRect < c5.calls.fillRect * 0.7, '登山快速帧：格点变大 → fillRect ' + cFastT.calls.fillRect + ' < 正常帧 ' + c5.calls.fillRect)
+ok(cFastT.calls.moveTo < c5.calls.moveTo * 0.5, '登山快速帧：跳过矢量等高线（moveTo ' + cFastT.calls.moveTo + ' < 正常帧 ' + c5.calls.moveTo + '）')
+ok(cFastT.calls.fillText === 0, '登山快速帧不画文字标签（fillText 0）')
+
 console.log('=== 5. 矢量 LOD（getDetailLevel / 矢量路线 / 矢量海岸线） ===')
 ok(typeof PM.getDetailLevel === 'function', '导出 getDetailLevel(scale)')
 ok(PM.getDetailLevel(1) === 0 && PM.getDetailLevel(1.3) === 0, '≤1.3x：纯像素总览')
@@ -191,6 +219,7 @@ ok(coast && Array.isArray(coast.rings) && coast.rings.length > 100, '矢量海�
 ok(coast.rings.every(function (r) { return Array.isArray(r) && r.length >= 10 && r.length % 2 === 0 }), '海岸线环格式正确（闭合、按 x2,y2 成对）')
 ok(pmSrc.indexOf("require('./map-coast')") >= 0 && pmSrc.indexOf('drawCoast') >= 0, '像素地图接入矢量海岸线')
 ok(pmSrc.indexOf('imageSmoothingEnabled = detail > 0.45') >= 0, '高倍打开位图双线性平滑（不再大色块马赛克）')
+ok(pmSrc.indexOf('const fast = !!opts.fast') >= 0 && pmSrc.indexOf('if (!fast) drawCoast') >= 0 && pmSrc.indexOf('if (!fast && detail > 0.2)') >= 0, 'pixel-map：fast 快速帧（跳过海岸线 / 等高线 / 地形 / 文字）')
 ok(pmSrc.indexOf('drawVectorTerrain') >= 0 && pmSrc.indexOf('vectorMountain') >= 0 && pmSrc.indexOf('vectorTree') >= 0 && pmSrc.indexOf('vectorWindmill') >= 0, '高倍地形切矢量线稿')
 ok(pmSrc.indexOf('contourAtLevel') >= 0 && pmSrc.indexOf('cb = cell / s') >= 0, '登山线按屏幕逻辑像素恒定采样 + marching squares 矢量等高线')
 ok(pmSrc.indexOf('const detail = getDetailLevel(s)') >= 0, 'paintWorld / paintTopo 使用 getDetailLevel')
@@ -203,6 +232,7 @@ ok(mjs.indexOf('onResetView') >= 0 && mjs.indexOf('mapCam.reset()') >= 0, '重�
 ok(mjs.indexOf('startAnim') >= 0 && mjs.indexOf('stopAnim') >= 0 && mjs.indexOf('onHide') >= 0, '动效循环 + 页面隐藏时停止')
 ok(mjs.indexOf('requestPaint') >= 0 && mjs.indexOf('flushPaint') >= 0 && mjs.indexOf('that._animTimer = setTimeout(tick, interval)') >= 0 && mjs.indexOf('setInterval(') < 0, '手势重绘节流（80ms 合并）+ 动画改用 setTimeout 自适应降速（放大时放慢，防卡死主线程）')
 ok(mjs.indexOf('cam: this.mapCam') >= 0 && mjs.indexOf('tick: this._tick') >= 0 && mjs.indexOf('cache: this._mapCache') >= 0, 'paintMap 传入 cam / tick / 地形缓存')
+ok(mjs.indexOf('fast: !!this._gesturing') >= 0 && mjs.indexOf('this._gesturing = t.length > 0') >= 0 && mjs.indexOf('this._gesturing = false') >= 0, 'map.js：手势中传 fast，松手后改回完整细节帧')
 ok(mjs.indexOf("img.src = '/images/map/pixel-world.png'") >= 0, '图源仍是 pixel-world.png（已重映射为明快色）')
 ok(mwx.indexOf('catchtouchmove="onTouchMove"') >= 0 && mwx.indexOf('bindtouchstart="onTouchStart"') >= 0 && mwx.indexOf('bindtouchend="onTouchEnd"') >= 0, 'canvas 绑定触摸事件')
 ok(mwx.indexOf('bindtap="onResetView"') >= 0 && mwx.indexOf('双指缩放 1.0×–3.5×') >= 0, '有「重置视角」与手势提示')

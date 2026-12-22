@@ -730,6 +730,7 @@ function paintWorld(ctx, opts) {
   const s = Math.max(0.2, Math.min(4, cam.scale || 1))
   const tick = opts.tick || 0
   const detail = getDetailLevel(s)
+  const fast = !!opts.fast // 手势中的快速帧：只画底图 + 路线，细节层等松手后再补
   ctx.imageSmoothingEnabled = detail > 0.45
   ctx.fillStyle = PALETTE.deepSea
   ctx.fillRect(0, 0, W, H)
@@ -749,8 +750,8 @@ function paintWorld(ctx, opts) {
   }
   ctx.restore()
 
-  // 矢量海岸线（随放大显现/增强）
-  drawCoast(ctx, cam, W, H, view, detail)
+  // 矢量海岸线（随放大显现/增强；手势快速帧跳过）
+  if (!fast) drawCoast(ctx, cam, W, H, view, detail)
 
   const toS = function (b) { return [(b[0] - cam.cx) * s + W / 2, (b[1] - cam.cy) * s + H / 2] }
   const bOf = function (p) { return projectWorld(view, p.lng, p.lat) }
@@ -761,15 +762,17 @@ function paintWorld(ctx, opts) {
   const donePts = doneBase.map(toS)
   const todoPts = todoBase.map(toS)
 
-  // LOD 地形图标（缓存于 cache，避免每帧重建）
-  const terrainKey = route.id + '|' + Math.round(W) + 'x' + Math.round(H)
-  if (opts.cache && opts.cache.terrainKey !== terrainKey) {
-    opts.cache.terrainKey = terrainKey
-    opts.cache.terrain = scatterTerrain(route, allBase, W, H, false)
+  // LOD 地形图标（缓存于 cache，避免每帧重建；手势快速帧跳过）
+  if (!fast) {
+    const terrainKey = route.id + '|' + Math.round(W) + 'x' + Math.round(H)
+    if (opts.cache && opts.cache.terrainKey !== terrainKey) {
+      opts.cache.terrainKey = terrainKey
+      opts.cache.terrain = scatterTerrain(route, allBase, W, H, false)
+    }
+    const terrain = (opts.cache && opts.cache.terrain) || scatterTerrain(route, allBase, W, H, false)
+    if (detail >= 0.5) drawVectorTerrain(ctx, terrain, cam, W, H, tick)
+    else drawTerrain(ctx, terrain, cam, W, H, tick)
   }
-  const terrain = (opts.cache && opts.cache.terrain) || scatterTerrain(route, allBase, W, H, false)
-  if (detail >= 0.5) drawVectorTerrain(ctx, terrain, cam, W, H, tick)
-  else drawTerrain(ctx, terrain, cam, W, H, tick)
 
   // 像素点阵 → 矢量路线（随 detail 交叉淡入淡出）
   if (detail <= 0.02) {
@@ -789,7 +792,7 @@ function paintWorld(ctx, opts) {
     ctx.restore()
   }
 
-  drawStations(ctx, route, all, opts.passedIndex || 0, !!opts.done, W, H, true)
+  drawStations(ctx, route, all, opts.passedIndex || 0, !!opts.done, W, H, !fast)
 
   const cur = opts.split.cur || (opts.done ? route.points[route.points.length - 1] : null)
   if (cur) {
@@ -797,7 +800,7 @@ function paintWorld(ctx, opts) {
     drawCurrent(ctx, c[0], c[1], opts.done, tick)
   }
 
-  drawClouds(ctx, W, H, s, tick)
+  if (!fast) drawClouds(ctx, W, H, s, tick)
 }
 
 /* ------------------------------ 登山：像素等高线地形 ------------------------------ */
@@ -874,8 +877,10 @@ function paintTopo(ctx, opts) {
   const s = Math.max(0.2, Math.min(4, cam.scale || 1))
   const tick = opts.tick || 0
   const detail = getDetailLevel(s)
+  const fast = !!opts.fast // 手势中的快速帧：更粗的格子、跳过等高线/地形/文字
   const seed = 7 + String(route.id).split('').reduce(function (n, c) { return n + c.charCodeAt(0) }, 0) % 997
-  const cell = Math.max(4, Math.round(W / 90)) // 屏幕上的“逻辑像素”边长（不随缩放变大；4px 起步，移动端更稳）
+  // 屏幕上的“逻辑像素”边长（不随缩放变大）：正常 4px 起步，手势快速帧 6px 起步
+  const cell = fast ? Math.max(6, Math.round(W / 55)) : Math.max(4, Math.round(W / 90))
   const colors = ['#5c8d52', '#6c9c5c', '#78a665', '#84b070', '#92bf78', '#a1cc87',
     '#8e949c', '#99a4ac', '#aeb8be', '#c6d6d8', '#dfe8ea', '#f2f5f7']
 
@@ -907,6 +912,8 @@ function paintTopo(ctx, opts) {
   const yAt = function (gj) { return ((j0 + gj) * cb - cam.cy) * s + H / 2 }
 
   // 色块（每个屏幕逻辑像素一个格；相邻格 +1px 防缝隙）
+  // fillStyle 只在颜色变化时才设置，减少大量重复的颜色解析开销
+  let lastFill = ''
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const e = grid[j * cols + i]
@@ -915,13 +922,14 @@ function paintTopo(ctx, opts) {
       let edge = false
       if (i > 0 && Math.floor(grid[j * cols + i - 1] * 6) !== ci) edge = true
       if (j > 0 && Math.floor(grid[(j - 1) * cols + i] * 6) !== ci) edge = true
-      ctx.fillStyle = edge ? 'rgba(35,31,52,0.34)' : colors[bi]
+      const fill = edge ? 'rgba(35,31,52,0.34)' : colors[bi]
+      if (fill !== lastFill) { ctx.fillStyle = fill; lastFill = fill }
       ctx.fillRect(Math.round(xAt(i)), Math.round(yAt(j)), cell + 1, cell + 1)
     }
   }
 
-  // 矢量等高线（放大后逐渐显现）：同一网格上的 marching squares 曲线
-  if (detail > 0.2) {
+  // 矢量等高线（放大后逐渐显现）：同一网格上的 marching squares 曲线（手势快速帧跳过）
+  if (!fast && detail > 0.2) {
     ctx.save()
     ctx.beginPath()
     for (let k = 1; k < 6; k++) contourAtLevel(grid, cols, rows, k / 6, xAt, yAt, ctx)
@@ -942,15 +950,17 @@ function paintTopo(ctx, opts) {
   const donePts = doneBase.map(toS)
   const todoPts = todoBase.map(toS)
 
-  // 地形图标（像素 / 矢量随 detail 切换）
-  const terrainKey = route.id + '|' + Math.round(W) + 'x' + Math.round(H)
-  if (opts.cache && opts.cache.terrainKey !== terrainKey) {
-    opts.cache.terrainKey = terrainKey
-    opts.cache.terrain = scatterTerrain(route, allBase, W, H, true)
+  // 地形图标（像素 / 矢量随 detail 切换；手势快速帧跳过）
+  if (!fast) {
+    const terrainKey = route.id + '|' + Math.round(W) + 'x' + Math.round(H)
+    if (opts.cache && opts.cache.terrainKey !== terrainKey) {
+      opts.cache.terrainKey = terrainKey
+      opts.cache.terrain = scatterTerrain(route, allBase, W, H, true)
+    }
+    const terrain = (opts.cache && opts.cache.terrain) || scatterTerrain(route, allBase, W, H, true)
+    if (detail >= 0.5) drawVectorTerrain(ctx, terrain, cam, W, H, tick)
+    else drawTerrain(ctx, terrain, cam, W, H, tick)
   }
-  const terrain = (opts.cache && opts.cache.terrain) || scatterTerrain(route, allBase, W, H, true)
-  if (detail >= 0.5) drawVectorTerrain(ctx, terrain, cam, W, H, tick)
-  else drawTerrain(ctx, terrain, cam, W, H, tick)
 
   if (detail <= 0.02) {
     trail(ctx, todoPts, { step: Math.max(6, Math.round(8 * s)), size: 2, color: 'rgba(255,244,205,0.80)' })
@@ -969,14 +979,14 @@ function paintTopo(ctx, opts) {
     ctx.restore()
   }
 
-  drawStations(ctx, route, all, opts.passedIndex || 0, !!opts.done, W, H, true)
+  drawStations(ctx, route, all, opts.passedIndex || 0, !!opts.done, W, H, !fast)
   const cur = opts.split.cur || (opts.done ? route.points[route.points.length - 1] : null)
   if (cur) {
     const c = toS(bOf(cur))
     drawCurrent(ctx, c[0], c[1], opts.done, tick)
   }
 
-  drawClouds(ctx, W, H, s, tick)
+  if (!fast) drawClouds(ctx, W, H, s, tick)
 }
 
 module.exports = {

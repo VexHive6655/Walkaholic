@@ -143,14 +143,23 @@ Page({
   },
 
   // 手势重绘节流：触摸移动很密（每秒几十次），每次重绘都做等高线采样会卡住主线程。
-  // 统一用 requestPaint 合并到最多约 80ms 一次；松手时 flushPaint 立即补最后一帧。
+  // 第一次移动立即画（0 延迟反馈），之后合并到至少 60ms 一次；松手时 flushPaint 立即补完整细节帧。
   requestPaint() {
     if (this._paintTimer) return
+    const now = Date.now()
+    const gap = 60
+    const last = this._lastPaintAt || 0
+    if (now - last >= gap) {
+      this._lastPaintAt = now
+      this.paintMap()
+      return
+    }
     const that = this
     this._paintTimer = setTimeout(function () {
       that._paintTimer = null
+      that._lastPaintAt = Date.now()
       that.paintMap()
-    }, 80)
+    }, gap - (now - last))
   },
 
   flushPaint() {
@@ -158,6 +167,7 @@ Page({
       clearTimeout(this._paintTimer)
       this._paintTimer = null
     }
+    this._lastPaintAt = Date.now()
     this.paintMap()
   },
 
@@ -210,7 +220,9 @@ Page({
       image: this.mapImage,
       cam: this.mapCam,
       tick: this._tick || 0,
-      cache: this._mapCache || (this._mapCache = {})
+      cache: this._mapCache || (this._mapCache = {}),
+      // 手势中（拖动/捏合）只画「快速帧」：跳过海岸线/矢量地形/等高线/文字标签，松手后再补全细节
+      fast: !!this._gesturing
     }
     try {
       if (st.route.cat === 'mountain') pixelMap.paintTopo(ctx, opts)
@@ -394,6 +406,7 @@ Page({
       }).exec()
     } catch (err) { /* ignore */ }
     const t = (e && e.touches) || []
+    this._gesturing = t.length > 0
     if (t.length === 1) {
       this._lastTouch = { x: this.txOf(t[0]), y: this.tyOf(t[0]) }
       this._lastPinch = 0
@@ -432,12 +445,16 @@ Page({
     if (t.length === 1) {
       this._lastTouch = { x: this.txOf(t[0]), y: this.tyOf(t[0]) }
       this._lastPinch = 0
+    } else if (t.length === 0) {
+      this._lastTouch = null
+      this._lastPinch = 0
+      this._gesturing = false
     } else {
       this._lastTouch = null
       this._lastPinch = 0
     }
-    // 松手 / 抬手补最后一帧
-    if (this._paintTimer) this.flushPaint()
+    // 松手 / 抬手：立即补一帧「完整细节」帧（手势中画的是快速帧）
+    if (t.length === 0) this.flushPaint()
   },
 
   onResetView() {
