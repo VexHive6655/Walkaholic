@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 登录/欢迎首页 + 头像持久化 + 像素地图 的静态守卫 / 纯函数自检
+// 登录/欢迎首页 + 头像持久化 + 距离地图 的静态守卫 / 纯函数自检
 //   node scripts/welcome-sim.js
 const path = require('path')
 const fs = require('fs')
@@ -52,31 +52,13 @@ ok(pj.indexOf('user.setAvatar(path)') >= 0, '资料页选完头像立即上传�
 ok(pj.indexOf('onPickAlbum') >= 0, '资料页有相册自选入口')
 ok(exists('images/avatar-default.png'), '默认像素头像资源存在')
 
-console.log('\n=== 4. 像素地图 ===')
+console.log('\n=== 4. 距离地图（回归原生 map 粗略地图） ===')
 const mw = read('pages/map/map.wxml')
 const mj = read('pages/map/map.js')
-ok(mw.indexOf('<map') < 0 && mw.indexOf('id="pixelmap"') >= 0, '不再用原生 map，改用 canvas 像素地图')
-ok(mj.indexOf('pixelMap.paintWorld') >= 0 && mj.indexOf('pixelMap.paintTopo') >= 0, '接入世界底图 / 等高线地形两种像素画法')
-ok(read('pages/map/map.wxss').indexOf('PIXEL ROUTE ATLAS') >= 0 || mw.indexOf('PIXEL ROUTE ATLAS') >= 0, '像素图鉴标题条')
-ok(exists('images/map/pixel-world.png'), '像素世界底图资源存在')
-const png = fs.readFileSync(path.join(ROOT, 'images/map/pixel-world.png'))
-ok(png.length > 50000 && png.readUInt32BE(16) === 1440 && png.readUInt32BE(20) === 720, '底图 1440×720 像素', png.readUInt32BE(16) + '×' + png.readUInt32BE(20))
-const D = require(path.join(ROOT, 'journey/distances.js'))
-const PM = require(path.join(ROOT, 'utils/pixel-map.js'))
-let bad = 0
-D.ROUTES.forEach(function (r) {
-  const v = PM.worldView(r, 340, 280)
-  if (![v.lngMin, v.lngMax, v.latMin, v.latMax, v.scale].every(Number.isFinite) || v.scale <= 0 || v.lngMax <= v.lngMin || v.latMax <= v.latMin) bad++
-})
-ok(bad === 0, '12 条路线的像素投影 worldView 全部有效')
-let out = 0
-D.ROUTES.filter(r => r.cat === 'mountain').forEach(function (r) {
-  r.points.forEach(function (p) {
-    const xy = PM.projectTopo(r, 340, 280, p.lng, p.lat)
-    if (!(xy[0] >= 0 && xy[0] <= 340 && xy[1] >= 0 && xy[1] <= 280)) out++
-  })
-})
-ok(out === 0, '登山路线的像素步道都落在画布内')
+ok(mw.indexOf('<map') >= 0 && mw.indexOf('polyline="{{polyline}}"') >= 0 && mw.indexOf('markers="{{markers}}"') >= 0, '使用原生 <map> 组件（已走绿线 / 未走虚线）')
+ok(mw.indexOf('id="pixelmap"') < 0 && mw.indexOf('PIXEL ROUTE ATLAS') < 0, '像素 canvas 地图已移除')
+ok(!exists('utils/pixel-map.js') && !exists('utils/map-coast.js') && !exists('images/map/pixel-world.png'), '像素地图相关资源（pixel-map/map-coast/底图）已移除')
+ok(mj.indexOf('includePoints') >= 0 && mj.indexOf('splitPoints') >= 0 && mj.indexOf('toLatLng') >= 0, '视野适配与已走/未走切分逻辑保留')
 
-console.log('\n' + (failed === 0 ? '欢迎页/头像/像素地图检查全部通过 ✅' : failed + ' 项失败 ❌'))
+console.log('\n' + (failed === 0 ? '欢迎页/头像/距离地图检查全部通过 ✅' : failed + ' 项失败 ❌'))
 process.exit(failed === 0 ? 0 : 1)
