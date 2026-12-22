@@ -1,8 +1,9 @@
 {
   "navigationBarTitleText": "旅途统计",
-  "navigationBarBackgroundColor": "#ffffff",
-  "navigationBarTextStyle": "black",
+  "navigationBarBackgroundColor": "#183630",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#183630",
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark",
+  "backgroundTextStyle": "light",
   "usingComponents": {}
 }

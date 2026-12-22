@@ -22,6 +22,23 @@ page {
   /* 底部安全区（iPhone 全面屏） */
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
+
+  /* ---- 像素手账设计令牌（参考 walkaholic.md；旅途统计等「墨绿 + 羊皮纸」页面） ---- */
+  --bg-deep: #183630;          /* 页面主背景（深墨绿） */
+  --bg-panel: #1f453d;         /* 次级暗色面板 */
+  --bg-shadow: #0f2420;        /* 硬边投影色 */
+  --paper-bg: #f3e6c4;         /* 羊皮纸卡片底 */
+  --paper-inner: #e7d5a8;      /* 内嵌说明/标签底色 */
+  --paper-dark: #cbb98c;       /* 分割线/次要底色 */
+  --ink-outline: #231f34;      /* 统一深色描边 */
+  --ink-dark: #2b241d;         /* 羊皮纸上主文字 */
+  --ink-muted: #6e6250;        /* 羊皮纸上次要文字 */
+  --ink-light: #f0e6ce;        /* 墨绿背景上主文字 */
+  --ink-light-dim: #9db0a8;    /* 墨绿背景上次要文字 */
+  --accent-gold: #e8b858;      /* 核心数值 / 主按钮 / 进度条 */
+  --accent-gold-dark: #b88a2e; /* 金色暗部 / 主按钮硬边阴影 */
+  --accent-green: #4d8c6a;     /* 进度绿 / 加成数值 */
+  --accent-warn: #c45b47;      /* 未推送 / 提醒 */
 }
 
 view,
