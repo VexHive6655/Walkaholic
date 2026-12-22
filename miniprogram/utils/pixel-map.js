@@ -125,6 +125,14 @@ function createMapCamera(W, H) {
   }
 }
 
+// 相机兜底：中心/缩放出现 NaN 或越界时退回 1.0x 居中
+function safeCam(cam, W, H) {
+  if (!cam || !isFinite(cam.cx) || !isFinite(cam.cy) || !isFinite(cam.scale) || cam.scale < cam.minScale) {
+    return createMapCamera(W, H)
+  }
+  return cam
+}
+
 /* ------------------------------ 矢量海岸线 ------------------------------ */
 
 let COAST_RINGS = []
@@ -717,8 +725,9 @@ function drawCurrent(ctx, cx, cy, done, tick) {
 
 function paintWorld(ctx, opts) {
   const W = opts.W, H = opts.H, route = opts.route
-  const cam = opts.cam || createMapCamera(W, H)
-  const s = Math.max(0.2, cam.scale || 1)
+  if (!isFinite(W) || !isFinite(H) || W <= 0 || H <= 0 || !route) return
+  const cam = safeCam(opts.cam, W, H)
+  const s = Math.max(0.2, Math.min(4, cam.scale || 1))
   const tick = opts.tick || 0
   const detail = getDetailLevel(s)
   ctx.imageSmoothingEnabled = detail > 0.45
@@ -859,12 +868,13 @@ function contourAtLevel(grid, cols, rows, level, xAt, yAt, ctx) {
 
 function paintTopo(ctx, opts) {
   const W = opts.W, H = opts.H, route = opts.route
-  const cam = opts.cam || createMapCamera(W, H)
-  const s = Math.max(0.2, cam.scale || 1)
+  if (!isFinite(W) || !isFinite(H) || W <= 0 || H <= 0 || !route) return
+  const cam = safeCam(opts.cam, W, H)
+  const s = Math.max(0.2, Math.min(4, cam.scale || 1))
   const tick = opts.tick || 0
   const detail = getDetailLevel(s)
   const seed = 7 + String(route.id).split('').reduce(function (n, c) { return n + c.charCodeAt(0) }, 0) % 997
-  const cell = Math.max(2, Math.round(W / 150)) // 屏幕上的“逻辑像素”边长（不随缩放变大）
+  const cell = Math.max(3, Math.round(W / 110)) // 屏幕上的“逻辑像素”边长（不随缩放变大；比之前略大，性能更稳）
   const colors = ['#5c8d52', '#6c9c5c', '#78a665', '#84b070', '#92bf78', '#a1cc87',
     '#8e949c', '#99a4ac', '#aeb8be', '#c6d6d8', '#dfe8ea', '#f2f5f7']
 
@@ -878,7 +888,13 @@ function paintTopo(ctx, opts) {
   const j1 = Math.ceil((bTop + H / s) / cb) + 1
   const cols = i1 - i0 + 1
   const rows = j1 - j0 + 1
-  const grid = new Float32Array(cols * rows)
+  if (!isFinite(cols) || !isFinite(rows) || cols < 2 || rows < 2 || cols > 500 || rows > 500) return
+  const cache = opts.cache || (opts.cache = {})
+  let grid = cache.topoGrid
+  if (!grid || grid.length !== cols * rows) {
+    grid = new Float32Array(cols * rows)
+    cache.topoGrid = grid
+  }
   for (let j = 0; j < rows; j++) {
     const v = ((j0 + j) * cb) / H
     for (let i = 0; i < cols; i++) {

@@ -181,8 +181,14 @@ Page({
       tick: this._tick || 0,
       cache: this._mapCache || (this._mapCache = {})
     }
-    if (st.route.cat === 'mountain') pixelMap.paintTopo(ctx, opts)
-    else pixelMap.paintWorld(ctx, opts)
+    try {
+      if (st.route.cat === 'mountain') pixelMap.paintTopo(ctx, opts)
+      else pixelMap.paintWorld(ctx, opts)
+    } catch (err) {
+      // 兜底：任何绘制异常都不应让整页崩掉；停掉动效并记录
+      console.error('[map] 绘制失败:', err && (err.stack || err.message || err))
+      this.stopAnim()
+    }
   },
 
   refresh() {
@@ -340,9 +346,12 @@ Page({
   },
 
   /* ---------- 像素地图手势：双指缩放 1.0x~3.5x / 单指拖动 / 重置视角 ---------- */
+  txOf(t) { return t && t.clientX != null ? t.clientX : (t && t.pageX != null ? t.pageX : 0) },
+  tyOf(t) { return t && t.clientY != null ? t.clientY : (t && t.pageY != null ? t.pageY : 0) },
+
   touchDist(t) {
-    const dx = (t[0].clientX || 0) - (t[1].clientX || 0)
-    const dy = (t[0].clientY || 0) - (t[1].clientY || 0)
+    const dx = this.txOf(t[0]) - this.txOf(t[1])
+    const dy = this.tyOf(t[0]) - this.tyOf(t[1])
     return Math.sqrt(dx * dx + dy * dy)
   },
 
@@ -355,7 +364,7 @@ Page({
     } catch (err) { /* ignore */ }
     const t = (e && e.touches) || []
     if (t.length === 1) {
-      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      this._lastTouch = { x: this.txOf(t[0]), y: this.tyOf(t[0]) }
       this._lastPinch = 0
     } else if (t.length >= 2) {
       this._lastPinch = this.touchDist(t)
@@ -368,16 +377,18 @@ Page({
     const t = (e && e.touches) || []
     if (!cam || !t.length) return
     if (t.length === 1 && this._lastTouch) {
-      cam.pan(t[0].clientX - this._lastTouch.x, t[0].clientY - this._lastTouch.y)
-      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      const x = this.txOf(t[0]), y = this.tyOf(t[0])
+      if (!isFinite(x) || !isFinite(y)) return
+      cam.pan(x - this._lastTouch.x, y - this._lastTouch.y)
+      this._lastTouch = { x: x, y: y }
       this.paintMap()
     } else if (t.length >= 2) {
       const dist = this.touchDist(t)
-      if (this._lastPinch > 0 && dist > 0) {
+      if (this._lastPinch > 0 && dist > 0 && isFinite(dist)) {
         const rect = this.mapRect || { left: 0, top: 0 }
-        const midX = ((t[0].clientX + t[1].clientX) / 2) - rect.left
-        const midY = ((t[0].clientY + t[1].clientY) / 2) - rect.top
-        cam.zoomAt(dist / this._lastPinch, midX, midY)
+        const midX = ((this.txOf(t[0]) + this.txOf(t[1])) / 2) - rect.left
+        const midY = ((this.tyOf(t[0]) + this.tyOf(t[1])) / 2) - rect.top
+        if (isFinite(midX) && isFinite(midY)) cam.zoomAt(dist / this._lastPinch, midX, midY)
         this.paintMap()
       }
       this._lastPinch = dist
@@ -388,7 +399,7 @@ Page({
   onTouchEnd(e) {
     const t = (e && e.touches) || []
     if (t.length === 1) {
-      this._lastTouch = { x: t[0].clientX, y: t[0].clientY }
+      this._lastTouch = { x: this.txOf(t[0]), y: this.tyOf(t[0]) }
       this._lastPinch = 0
     } else {
       this._lastTouch = null
