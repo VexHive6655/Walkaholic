@@ -26,11 +26,6 @@
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f5f7fa"
   },
-  "permission": {
-    "scope.werun": {
-      "desc": "用于读取你的微信运动步数，换算成虚拟旅程的进度"
-    }
-  },
   "style": "v2",
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",

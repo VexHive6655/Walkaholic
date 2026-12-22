@@ -34,7 +34,7 @@ F:\wechatapp project 01\
 │
 ├─ miniprogram\                     # ← 小程序端根目录
 │  ├─ app.js                        # wx.cloud.init
-│  ├─ app.json                      # 路由 + scope.werun 权限声明
+│  ├─ app.json                      # 路由 + 窗口配置（微信运动授权由代码里 wx.authorize 动态申请）
 │  ├─ app.wxss                      # 全局重置
 │  ├─ sitemap.json
 │  ├─ images\
