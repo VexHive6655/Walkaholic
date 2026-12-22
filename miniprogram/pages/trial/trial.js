@@ -112,7 +112,7 @@ Page({
         that.setData({ busy: '' })
         wx.showModal({
           title: '读不到步数',
-          content: (r.reason || '') + '\n请先到首页点一次「同步步数」，确认微信运动已开启。',
+          content: (r.reason || '') + '\n请先到「旅途统计」点一次「立即同步步数」，确认微信运动已开启。',
           showCancel: false
         })
         return

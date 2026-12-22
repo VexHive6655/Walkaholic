@@ -161,6 +161,8 @@ Page({
         size: Math.random() > 0.5 ? 2 : 3
       })
     }
+    this._onWinResize = this.onGameResize.bind(this)
+    if (wx.onWindowResize) wx.onWindowResize(this._onWinResize)
     this.refresh()
   },
 
@@ -180,9 +182,15 @@ Page({
 
   onUnload() {
     this.running = false
+    if (wx.offWindowResize && this._onWinResize) wx.offWindowResize(this._onWinResize)
     if (this.canvas && this.rafId) {
       try { this.canvas.cancelAnimationFrame(this.rafId) } catch (e) { /* ignore */ }
     }
+  },
+
+  // 横竖屏 / 分屏 / PC 窗口大小改变时，canvas 必须按新尺寸重新初始化，否则会拉伸/留白
+  onGameResize() {
+    if (this.canvas) this.initCanvas()
   },
 
   /* ============================ 状态 -> 界面 ============================ */
@@ -1310,7 +1318,8 @@ Page({
   },
   /* ============================ 交互 ============================ */
   // 步数只由「微信运动」同步写入，这里不再提供任何手动加步数入口
-  goSync() {
+  // 「旅途统计」内页：今日/累计步数、旅程日志、路线地图入口
+  goStats() {
     wx.navigateTo({ url: '/pages/index/index' })
   },
 

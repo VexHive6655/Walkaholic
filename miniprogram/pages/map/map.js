@@ -2,6 +2,7 @@
 // 把累计步数按 0.72 米/步换成真实距离，再和 12 条长线对照（环球 / 国道 / 穿越 / 登山）
 const journey = require('../../journey/index')
 const D = require('../../journey/distances')
+const pixelMap = require('../../utils/pixel-map')
 const { formatNumber } = require('../../utils/util')
 
 // 把折线按比例切成「已走 / 未走」两段，并算出已经路过哪一站
@@ -47,6 +48,7 @@ Page({
     lapText: '0',
     categories: D.CATEGORIES,
     catId: 'world',
+    catName: '环球',
     routes: [],
     routeId: '',
     routeName: '',
@@ -83,8 +85,70 @@ Page({
     }
   },
 
+  onReady() {
+    this._onWindowResize = this.onWindowResize.bind(this)
+    if (wx.onWindowResize) wx.onWindowResize(this._onWindowResize)
+    this.initPixelMap()
+  },
+
+  onUnload() {
+    if (wx.offWindowResize && this._onWindowResize) wx.offWindowResize(this._onWindowResize)
+  },
+
+  onWindowResize() {
+    this.initPixelMap()
+  },
+
   onShow() {
     this.refresh()
+  },
+
+  // ---------- 高精细度像素地图 canvas ----------
+  initPixelMap() {
+    const that = this
+    wx.createSelectorQuery().in(this).select('#pixelmap').fields({ node: true, size: true }).exec(function (res) {
+      if (!res || !res[0] || !res[0].node) return
+      const canvas = res[0].node
+      const ctx = canvas.getContext('2d')
+      const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()
+      const dpr = Math.min(3, (info && info.pixelRatio) || 2)
+      canvas.width = Math.max(1, Math.floor(res[0].width * dpr))
+      canvas.height = Math.max(1, Math.floor(res[0].height * dpr))
+      that.mapCanvas = canvas
+      that.mapCtx = ctx
+      that.mapDpr = dpr
+      that.mapW = res[0].width
+      that.mapH = res[0].height
+
+      if (!that.mapImage && !that.mapImageFailed) {
+        try {
+          const img = canvas.createImage()
+          img.onload = function () { that.mapImage = img; that.paintMap() }
+          img.onerror = function () { that.mapImageFailed = true; that.paintMap() }
+          img.src = '/images/map/pixel-world.png'
+        } catch (e) { that.mapImageFailed = true }
+      }
+      that.paintMap()
+    })
+  },
+
+  paintMap() {
+    const ctx = this.mapCtx
+    const st = this._mapData
+    if (!ctx || !st || !this.mapW) return
+    ctx.setTransform(this.mapDpr, 0, 0, this.mapDpr, 0, 0)
+    ctx.clearRect(0, 0, this.mapW, this.mapH)
+    const opts = {
+      W: this.mapW,
+      H: this.mapH,
+      route: st.route,
+      split: st.split,
+      done: st.done,
+      passedIndex: st.passedIndex,
+      image: this.mapImage
+    }
+    if (st.route.cat === 'mountain') pixelMap.paintTopo(ctx, opts)
+    else pixelMap.paintWorld(ctx, opts)
   },
 
   refresh() {
@@ -105,11 +169,13 @@ Page({
     const valid = catRoutes.some(function (r) { return r.id === currentId })
     const routeId = valid ? currentId : (catRoutes[0] ? catRoutes[0].id : '')
 
+    const catMeta = D.CATEGORIES.filter(function (c) { return c.id === this.data.catId }, this)[0]
     this.setData({
       steps: steps,
       stepsText: formatNumber(steps),
       kmText: km >= 100 ? Math.round(km).toString() : km.toFixed(1),
       lapText: formatNumber(Math.round((km * 1000) / 400)),
+      catName: (catMeta && catMeta.name) || '',
       routes: catRoutes.map(function (r) {
         return { id: r.id, name: r.name, kmText: formatNumber(r.km) + ' km' }
       }),
@@ -194,7 +260,7 @@ Page({
       longitude: (minLng + maxLng) / 2
     }
 
-    // 先落覆盖物，下一帧再套视野：先 fit 再设 markers 会被地图重绘吞掉（实测）
+    // 旧的 map 组件数据仍保留（有测试/调用依赖）；真正显示的是上面的 canvas 像素地图
     this.setData(Object.assign({}, view, {
       nearText: nearText,
       markers: [],
@@ -207,6 +273,10 @@ Page({
       })
     }
     applyView()
+
+    // 像素地图：缓存这条线的拆分结果，等 canvas ready / 图片加载好 / 切换路线时重绘
+    this._mapData = { route: route, split: split, done: done, passedIndex: split.passedIndex || 0 }
+    this.paintMap()
   },
 
   onPickCat(e) {

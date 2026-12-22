@@ -28,8 +28,8 @@ const writers = []
     if (s.indexOf('journey.syncSteps(') >= 0) writers.push(path.relative(ROOT, p))
   }
 })(ROOT)
-const allowedWriters = writers.filter(w => w.indexOf('index') >= 0 || w.indexOf('auto-sync') >= 0)
-ok(allowedWriters.length === writers.length && writers.length <= 2, '写步数的只有首页同步和自动同步', writers.join(', '))
+const allowedWriters = writers.filter(w => w.indexOf('index') >= 0 || w.indexOf('auto-sync') >= 0 || w.indexOf('step-sync') >= 0)
+ok(allowedWriters.length === writers.length && writers.length <= 3, '写步数的只有统计页同步入口和共享/自动同步模块', writers.join(', '))
 
 /* ---------- wx 桩 ---------- */
 const mem = {}
@@ -92,6 +92,11 @@ Promise.resolve()
   })
 
   .then(function () {
+    console.log('\n=== 2.5 头像地址只信长期有效的 ===')
+    ok(user.normalizeAvatar('http://tmp/abc.jpg') === '', 'http://tmp 临时路径不算正式头像')
+    ok(user.normalizeAvatar('wxfile://tmp_abc.jpg') === '', 'wxfile:// 临时路径不算正式头像')
+    ok(user.normalizeAvatar('cloud://fake/avatar.jpg') === 'cloud://fake/avatar.jpg', 'cloud fileID 可用')
+
     console.log('\n=== 3. 完善资料（昵称 + 头像）===')
     return user.updateProfile({ nickName: '阿飞', avatarUrl: 'cloud://fake/avatar.jpg' })
   })
@@ -131,14 +136,19 @@ Promise.resolve()
       ok(pg.data.cloudOk === true, '云能力可用')
       pg.onNickInput({ detail: { value: '小明' } })
       pg.onChooseAvatar({ detail: { avatarUrl: '/tmp/x.jpg' } })
-      ok(pg.data.nickName === '小明' && pg.data.avatarUrl === '/tmp/x.jpg', '昵称/头像可编辑')
-      pg.onSave()
-      return new Promise(function (res) { setTimeout(res, 60) }).then(function () {
-        ok(pg.data.saving === false, '保存完成')
-        ok(user.getProfile().nickName === '小明', '昵称已落盘', user.getProfile().nickName)
+      ok(pg.data.nickName === '小明' && pg.data.avatarBusy === true, '选完头像立即进入上传（先临时预览）')
+      return new Promise(function (res) { setTimeout(res, 40) }).then(function () {
+        ok(pg.data.avatarBusy === false, '上传完成')
+        ok(/^cloud:\/\//.test(pg.data.avatarUrl), '资料页头像变成 cloud fileID（不是临时路径）', pg.data.avatarUrl)
+        pg.onSave()
+        return new Promise(function (res) { setTimeout(res, 40) }).then(function () {
+          ok(pg.data.saving === false, '保存完成')
+          ok(user.getProfile().nickName === '小明', '昵称已落盘', user.getProfile().nickName)
+          ok(user.getProfile().avatarUrl.indexOf('cloud://') === 0, '头像 cloud fileID 已入库', user.getProfile().avatarUrl)
 
-        console.log('\n' + (failed === 0 ? '用户注册全链路通过 ✅' : failed + ' 项失败 ❌'))
-        process.exit(failed === 0 ? 0 : 1)
+          console.log('\n' + (failed === 0 ? '用户注册全链路通过 ✅' : failed + ' 项失败 ❌'))
+          process.exit(failed === 0 ? 0 : 1)
+        })
       })
     })
   })

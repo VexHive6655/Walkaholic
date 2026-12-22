@@ -137,11 +137,18 @@
   color: #ff7d00;
 }
 
-/* ---------- 按钮 ---------- */
+/* ---------- 按钮（内容驱动高度，字体放大/窄屏不裁字） ---------- */
 .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 28rpx;
-  height: 96rpx;
-  line-height: 96rpx;
+  min-height: 96rpx;
+  height: auto;
+  padding: 18rpx 24rpx;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: center;
   border-radius: 999rpx;
   font-size: 32rpx;
   font-weight: 600;

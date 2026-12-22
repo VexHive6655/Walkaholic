@@ -12,7 +12,8 @@ Page({
     diagSummary: '',
     brand: BRAND_NAME,
     nickName: '',
-    avatarUrl: '',
+    avatarUrl: '/images/avatar-default.png',
+    avatarBusy: false,
     openid: '',
     cloudOk: true,
     isNew: false,
@@ -32,7 +33,8 @@ Page({
 
     this.setData({
       nickName: p.nickName || u.nickName || '',
-      avatarUrl: p.avatarUrl || u.avatarUrl || '',
+      // 只显示长期有效头像（cloud fileID）；本机过期临时路径在 user.js 里已被丢掉
+      avatarUrl: user.currentAvatar() || '/images/avatar-default.png',
       openid: u.openid || '',
       cloudOk: user.hasCloud(),
       isNew: !!u.isNew
@@ -86,7 +88,12 @@ Page({
       return
     }
     user.ensure(true).then(function (u) {
-      that.setData({ openid: u.openid, isNew: !!u.isNew, msg: '' })
+      that.setData({
+        openid: u.openid,
+        isNew: !!u.isNew,
+        msg: '',
+        avatarUrl: user.currentAvatar() || '/images/avatar-default.png'
+      })
     }).catch(function (err) {
       const raw = (err && (err.errMsg || err.message)) || String(err)
       // 云开发没开通时的原始报错（-601034）对用户没有任何意义，翻译一下
@@ -104,7 +111,47 @@ Page({
   // 微信原生头像选择（不需要 getUserProfile）
   onChooseAvatar(e) {
     const url = e && e.detail && e.detail.avatarUrl
-    if (url) this.setData({ avatarUrl: url })
+    if (url) this.applyAvatarPath(url)
+  },
+
+  // 从相册自选照片
+  onPickAlbum() {
+    const that = this
+    if (this.data.avatarBusy) return
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album'],
+      sizeType: ['compressed'],
+      success: function (res) {
+        const f = res && res.tempFiles && res.tempFiles[0]
+        if (f && f.tempFilePath) that.applyAvatarPath(f.tempFilePath)
+      }
+    })
+  },
+
+  // 选完立刻上传云存储 + 写资料，不再依赖「保存资料」按钮
+  applyAvatarPath(path) {
+    const that = this
+    if (!path || this.data.avatarBusy) return
+    const prev = user.currentAvatar() || '/images/avatar-default.png'
+    this.setData({ avatarUrl: path, avatarBusy: true })
+    user.setAvatar(path).then(function (r) {
+      if (r && r.ok) {
+        that.setData({ avatarUrl: r.url, avatarBusy: false })
+        wx.showToast({ title: r.localOnly ? '已保存到本机' : '头像已保存', icon: 'success' })
+      } else {
+        that.setData({ avatarUrl: prev, avatarBusy: false })
+        wx.showToast({ title: (r && r.message) || '头像保存失败，请重试', icon: 'none' })
+      }
+    }).catch(function () {
+      that.setData({ avatarUrl: prev, avatarBusy: false })
+      wx.showToast({ title: '头像保存失败，请重试', icon: 'none' })
+    })
+  },
+
+  onAvatarError() {
+    if (this.data.avatarUrl !== '/images/avatar-default.png') this.setData({ avatarUrl: '/images/avatar-default.png' })
   },
 
   onNickInput(e) {
@@ -118,18 +165,15 @@ Page({
       wx.showToast({ title: '先填个昵称', icon: 'none' })
       return
     }
-    if (this.data.saving) return
+    if (this.data.saving || this.data.avatarBusy) {
+      if (this.data.avatarBusy) wx.showToast({ title: '头像上传中，请稍候', icon: 'none' })
+      return
+    }
     this.setData({ saving: true, msg: '' })
 
-    const url = this.data.avatarUrl
-    const step = /^https?:|^cloud:|^wxfile:/.test(url) && url.indexOf('tmp') < 0 && url.indexOf('/tmp') < 0
-      ? Promise.resolve({ ok: true, url: url })
-      : user.uploadAvatar(url)
-
-    step.then(function (up) {
-      return user.updateProfile({ nickName: nick, avatarUrl: up.url || url })
-    }).then(function (r) {
-      that.setData({ saving: false, avatarUrl: (r.profile && r.profile.avatarUrl) || url })
+    // 头像已在选中时单独保存；这里只更新昵称（saveProfile 会保留现有头像）
+    user.updateProfile({ nickName: nick }).then(function (r) {
+      that.setData({ saving: false, avatarUrl: user.currentAvatar() || '/images/avatar-default.png' })
       if (r.ok && !r.local) {
         wx.showToast({ title: '已保存', icon: 'success' })
       } else if (r.local) {

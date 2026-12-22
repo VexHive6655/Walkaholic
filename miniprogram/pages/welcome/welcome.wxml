@@ -1,0 +1,41 @@
+<!-- pages/welcome/welcome.wxml —— 扫码第一页：登录 + 进入旅途 -->
+<view class="welcome">
+  <canvas type="2d" id="cover" class="cover"></canvas>
+  <view class="veil"></view>
+
+  <view class="top">
+    <view class="brand">{{brand}}</view>
+    <view class="tagline">{{tagline}}</view>
+  </view>
+
+  <view class="hero">
+    <view class="hero-title">每一步</view>
+    <view class="hero-title">都是一段<text class="hero-gold">旅途</text></view>
+    <view class="hero-sub">微信运动步数 · 点亮三条像素世界</view>
+  </view>
+
+  <view class="account">
+    <view class="avatar-wrap">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{avatarBusy}}" aria-label="选择头像">
+        <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" binderror="onAvatarError"></image>
+        <view class="avatar-edit">✎</view>
+      </button>
+    </view>
+    <view class="account-body">
+      <view class="account-name">{{userName}}</view>
+      <view class="account-hint">{{avatarHint}}</view>
+      <view class="account-actions">
+        <button class="mini-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{avatarBusy}}">用微信头像</button>
+        <button class="mini-btn" bindtap="onPickAlbum" disabled="{{avatarBusy}}">从相册选</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="enter-area">
+    <button class="enter-btn" bindtap="onEnter" loading="{{entering}}" disabled="{{entering}}">
+      {{entering ? '正在同步步数…' : '进入旅途'}}
+    </button>
+    <view class="enter-hint">{{entering ? '正在读取微信运动并开启自动同步…' : '进入即同步微信运动 · 首次会请求授权 · 之后自动同步'}}</view>
+    <view class="tip" wx:if="{{tip}}">{{tip}}</view>
+  </view>
+</view>

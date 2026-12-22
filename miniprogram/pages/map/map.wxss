@@ -103,14 +103,77 @@ page {
   color: #8a94a6;
 }
 
-/* ---------- 地图 ---------- */
-.map {
-  width: 100%;
-  height: 440rpx;
+/* ---------- 地图：高精细度像素画风（canvas） ---------- */
+.atlas {
   margin-top: 16rpx;
-  border-radius: 20rpx;
-  background: #e8eef5;
+  background: #081a24;
+  border: 4rpx solid #3d4c44;
+  border-radius: 6rpx;
+  box-shadow: 0 12rpx 30rpx rgba(8, 30, 36, 0.22);
+  overflow: hidden;
+  font-family: "Courier New", Consolas, monospace;
 }
+
+.atlas-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14rpx 20rpx;
+  background: #0d2632;
+  border-bottom: 2rpx solid #1d4c58;
+}
+
+.atlas-title {
+  flex: none;
+  font-size: 20rpx;
+  font-weight: bold;
+  letter-spacing: 2rpx;
+  color: #8fd3ff;
+}
+
+.atlas-sub {
+  margin-left: 16rpx;
+  font-size: 20rpx;
+  color: #e8d9a8;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atlas-frame {
+  position: relative;
+  background: #06131c;
+  line-height: 0;
+}
+
+.pixelmap {
+  display: block;
+  width: 100%;
+  height: 560rpx;
+  background: #0a1b27;
+}
+
+.atlas-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background: #0b1f2a;
+  border-top: 2rpx solid #1d4c58;
+}
+
+.lg {
+  flex: none;
+  margin-right: 22rpx;
+  font-size: 20rpx;
+  line-height: 1.7;
+}
+
+.lg-done { color: #ffd166; }
+.lg-todo { color: #cfc1a1; }
+.lg-cur { color: #fff2bf; }
+.lg-tip { margin-left: auto; margin-right: 0; font-size: 18rpx; color: #71909c; }
 
 /* ---------- 进度 ---------- */
 .panel {

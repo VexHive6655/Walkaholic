@@ -21,6 +21,7 @@ let timer = null
 let pushing = false
 let retryOnce = false
 let adoptHook = null
+let initPromise = null
 
 function readMeta() {
   try {
@@ -260,9 +261,17 @@ function pull() {
 
 function init() {
   ensureMeta()
-  // 存储一变更就打标记，不用每个调用点手动写
-  journey._store.onSave(markDirty)
-  return pull()
+  if (!initPromise) {
+    // 存储一变更就打标记，不用每个调用点手动写
+    journey._store.onSave(markDirty)
+    initPromise = pull()
+  }
+  return initPromise
+}
+
+// 启动时的「拉自己 openid 的云端存档」是否已经完成（成功/失败都算一次结束）
+function whenReady() {
+  return initPromise || Promise.resolve({ ok: false, reason: 'not-initialized' })
 }
 
 function status() {
@@ -296,6 +305,7 @@ function onAdopt(fn) {
 
 module.exports = {
   init: init,
+  whenReady: whenReady,
   pull: pull,
   flush: flush,
   syncNow: syncNow,

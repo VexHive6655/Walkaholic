@@ -18,7 +18,7 @@
     <view class="folio-top"><text>◆ 散步手记</text><text>已集 {{book.count}} / {{book.total}}</text></view>
     <view class="folio-tip" wx:if="{{book.today}}">今日已解锁 · 明天再来散步吧</view>
     <view class="folio-tip" wx:elif="{{book.count >= book.total}}">本旅途手记已集齐</view>
-    <view class="folio-tip" wx:else>同步微信运动满 {{book.goal}} 步解锁一页 · {{remaining ? '还差 ' + remaining + ' 步' : '请回首页同步'}} </view>
+    <view class="folio-tip" wx:else>同步微信运动满 {{book.goal}} 步解锁一页 · {{remaining ? '还差 ' + remaining + ' 步' : '请到旅途统计同步'}} </view>
     <view class="meter-caption"><text>今日散步 {{todaySteps}} / {{book.goal}}</text><text>{{walkPercent}}%</text></view>
     <view class="walk-meter"><view class="walk-fill" style="width: {{walkPercent}}%;"></view></view>
     <view class="folio-date">各旅途实走合计 {{journeyRaw}} 步 · 不含奖励</view>

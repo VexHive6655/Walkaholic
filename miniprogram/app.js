@@ -132,7 +132,7 @@ App({
     cosmetics.setDemo(false)
     archive.setDemo(false)
     equipView.setDemo(false)
-    wx.reLaunch({ url: '/pages/index/index' })
+    wx.reLaunch({ url: '/pages/welcome/welcome' })
   },
 
   // 切后台时把还没上传的进度立刻推上去，避免防抖窗口里丢改动

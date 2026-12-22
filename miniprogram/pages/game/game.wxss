@@ -19,8 +19,14 @@ page {
 
 .wtab {
   flex: 1;
-  height: 62rpx;
-  line-height: 62rpx;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62rpx;
+  height: auto;
+  line-height: 1.35;
+  padding: 8rpx 4rpx;
   margin-right: 8rpx;
   text-align: center;
   font-size: 19rpx;
@@ -57,6 +63,8 @@ page {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8rpx 12rpx;
   padding: 16rpx 20rpx;
   background: #1a1718;
   border: 4rpx solid #3d352e;
@@ -81,6 +89,10 @@ page {
 .hud-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  row-gap: 8rpx;
+  min-width: 0;
 }
 
 .codex {
@@ -118,7 +130,7 @@ page {
 }
 
 .gesture { background:#253d37; color:#ffdf95; padding:16rpx; text-align:center; font-size:24rpx; border-bottom:4rpx solid #10221e; }
-.weather-row { display:flex; align-items:center; gap:14rpx; padding:12rpx 22rpx; background:#1d2a33; color:#d8e8f5; font-size:24rpx; border-bottom:4rpx solid #10221e; }
+.weather-row { display:flex; align-items:center; flex-wrap:wrap; gap:6rpx 14rpx; padding:12rpx 22rpx; background:#1d2a33; color:#d8e8f5; font-size:24rpx; border-bottom:4rpx solid #10221e; }
 .weather-label { color:#8fd3ff; font-weight:bold; letter-spacing:2rpx; }
 .weather-name { color:#eaf3ff; font-weight:bold; }
 .weather-tip { color:#7f97ab; font-size:22rpx; margin-left:auto; }
@@ -231,6 +243,8 @@ page {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6rpx 12rpx;
   font-size: 22rpx;
   color: #d9cdb6;
 }
@@ -375,29 +389,34 @@ page {
   color: #5cd67d;
 }
 
-/* ---------- 按钮 ---------- */
+/* ---------- 按钮（两列 Grid，内容驱动尺寸；不依赖 nth-child / 固定行高） ---------- */
 .controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
   margin-top: 18rpx;
 }
 
 .btn {
-  width: 48%;
-  margin: 0 0 12rpx 0;
-  padding: 0;
-  height: 84rpx;
-  line-height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  min-height: 88rpx;
+  height: auto;
+  margin: 0;
+  padding: 12rpx 10rpx;
+  line-height: 1.4;
   font-size: 22rpx;
   font-family: inherit;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
   background: #3d352e;
   color: #f4e8c1;
   border: 4rpx solid #7a6b5d;
   border-radius: 0;
-}
-
-.btn:nth-child(odd) {
-  margin-right: 4%;
 }
 
 .btn.primary {
@@ -413,8 +432,9 @@ page {
 }
 
 .btn.full {
-  width: 100%;
-  margin-right: 0;
+  width: auto;
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .btn::after {

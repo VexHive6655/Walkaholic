@@ -113,8 +113,14 @@ function beginManual(){
   manual=true;clearTimeout(timer);return true
 }
 function endManual(){manual=false;schedule(false)}
+// 等当前自动同步这一趟结束（成功/失败都算），让「进入旅途」的手动同步可以接上
+function whenIdle(){
+  if (!running) return Promise.resolve(true)
+  const current = running
+  return Promise.resolve(current).then(function(){ return true }, function(){ return true })
+}
 module.exports = {
-  start,stop,beginManual,endManual,markSuccess,
+  start,stop,beginManual,endManual,markSuccess,whenIdle,
   run: run,
   lastAt: lastAt,
   MIN_INTERVAL: MIN_INTERVAL

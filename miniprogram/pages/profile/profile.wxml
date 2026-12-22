@@ -6,11 +6,17 @@
     <view class="sub">第一次打开就会用微信身份自动建号，不需要点授权。</view>
 
     <view class="avatar-row">
-      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image class="avatar" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
-        <view class="avatar empty" wx:else>点击<br/>选头像</view>
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{avatarBusy}}" aria-label="选择头像">
+        <image class="avatar" src="{{avatarUrl}}" mode="aspectFill" binderror="onAvatarError"></image>
       </button>
-      <view class="avatar-tip">用微信头像或从相册选一张</view>
+      <view class="avatar-side">
+        <view class="avatar-tip">点头像或按钮选择：用微信头像，或从相册自选一张</view>
+        <view class="avatar-actions">
+          <button class="mini-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{avatarBusy}}">用微信头像</button>
+          <button class="mini-btn" bindtap="onPickAlbum" disabled="{{avatarBusy}}">从相册选</button>
+        </view>
+        <view class="avatar-busy" wx:if="{{avatarBusy}}">正在上传头像…</view>
+      </view>
     </view>
 
     <view class="field">

@@ -34,7 +34,7 @@
     </view>
 
     <view class="empty" wx:if="{{entries.length === 0}}">
-      这里还没有记录。先在首页点一次「同步步数」。
+      这里还没有记录。先在「旅途统计」点一次「立即同步步数」。
     </view>
 
     <button class="more" wx:if="{{hasMore}}" bindtap="onMore">加载更多（{{shown}} / {{matched}}）</button>

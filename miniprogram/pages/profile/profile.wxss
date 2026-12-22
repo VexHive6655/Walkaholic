@@ -69,10 +69,47 @@ page {
   box-sizing: border-box;
 }
 
-.avatar-tip {
+.avatar-side {
+  flex: 1;
+  min-width: 0;
   margin-left: 22rpx;
+}
+
+.avatar-tip {
   font-size: 20rpx;
-  color: #b3b9c4;
+  line-height: 1.5;
+  color: #8a94a6;
+}
+
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56rpx;
+  padding: 0 18rpx;
+  margin: 0 12rpx 8rpx 0;
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: #0a6b3a;
+  background: #e8faf0;
+  border: 2rpx solid #9ee6bf;
+  border-radius: 8rpx;
+}
+
+.mini-btn[disabled] {
+  opacity: 0.5;
+}
+
+.avatar-busy {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #07c160;
 }
 
 /* ---------- 字段 ---------- */

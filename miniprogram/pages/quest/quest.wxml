@@ -4,7 +4,7 @@
   <view class="head">
     <view class="title">支线任务</view>
     <view class="sub">《{{themeName}}》· 已完成 {{done}} / {{total}} · 今日 {{todaySteps}} 步</view>
-    <view class="tip">今日打卡剩 {{quota.left}} / {{quota.limit}} 次 · 与景点计时共用，北京时间零点刷新。无需定位。拍照收集纪念章；带「天象」奖励的支线完成后可在旅程页切换天气，人物、物品与特殊天象请去首页委托板。</view>
+    <view class="tip">今日打卡剩 {{quota.left}} / {{quota.limit}} 次 · 与景点计时共用，北京时间零点刷新。无需定位。拍照收集纪念章；带「天象」奖励的支线完成后可在旅程页切换天气，人物、物品与特殊天象请去旅途页的委托板。</view>
   </view>
 
   <view class="list">

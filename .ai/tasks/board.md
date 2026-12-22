@@ -18,3 +18,4 @@
 |T13|云函数协议不变安全加固包|T12|主控 v4-pro|getSteps、getProgress、login、commissions、scripts|本地通过|30 组模拟；水印校验/只升不降/按天去重/防重建档/审计日志；待测试环境实测与独立审查|
 |T16|bg2d v7 背景接入 + 可解锁天象（任务/任务链）|T15|主控 v4-pro|bg2d、weather、game、board、quest、tasks、commissions、scripts、stamps|本地通过|32 组模拟 + lint/audit/full-run 通过；需重新部署 commissions 云函数；待真机复核渲染帧率与天象切换|
 |T17|bgAssets 扩展素材库接入（地面物件/天空彩蛋/扩展地标/FX）|T16|主控 v4-pro|bgAssets、bg2d、game、scripts|本地通过|33 组模拟全通过；扩展地标支持显式 shape 与每世界中景；待真机复核画面密度与帧率|
+|T18|登录欢迎页 + 头像云存储持久化 + 旅途统计像素地图 + 按钮适配|T17|主控|welcome、user、profile、step-sync、map、pixel-map、game/index 样式|本地通过|34 组 sim 全绿（新增 welcome-sim）；待开发者工具真机验收|

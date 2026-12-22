@@ -1,20 +1,14 @@
 // pages/index/index.js
-const { GET_STEPS_FN, GET_PROGRESS_FN, DAILY_GOAL, BRAND_NAME, BRAND_TAGLINE } = require('../../utils/config')
-const doctor = require('../../utils/doctor')
+const { GET_PROGRESS_FN, DAILY_GOAL, BRAND_NAME, BRAND_TAGLINE } = require('../../utils/config')
 const D = require('../../journey/distances')
-const { todayStr, formatDateTime, formatNumber } = require('../../utils/util')
+const { formatDateTime, formatNumber } = require('../../utils/util')
 const journey = require('../../journey/index')
 const user = require('../../utils/user')
 const colorChallenge = require('../../journey/color-challenge')
 const trials = require('../../journey/trials')
 const archive = require('../../journey/archive')
-
-// 把回调式 wx API 包成 Promise，方便 async/await
-function wxp(api, options) {
-  return new Promise(function (resolve, reject) {
-    api(Object.assign({}, options, { success: resolve, fail: reject }))
-  })
-}
+const stepSync = require('../../utils/step-sync')
+const progressSync = require('../../utils/progress-sync')
 
 Page({
   data: {
@@ -85,7 +79,7 @@ Page({
     const nick = (u && u.nickName) || ''
     this.setData({
       userName: nick || (u && u.openid ? '完善资料' : '未登录'),
-      userAvatar: (u && u.avatarUrl) || '',
+      userAvatar: user.currentAvatar() || '',
       userInitial: nick ? nick.slice(0, 1) : '我'
     })
   },
@@ -182,40 +176,7 @@ Page({
     wx.navigateTo({ url: '/pages/game/game' })
   },
 
-  // ---------- 授权：scope.werun ----------
-  ensureWerunAuth() {
-    return wxp(wx.getSetting).then(function (setting) {
-      const auth = (setting && setting.authSetting) || {}
-
-      // 已经授权
-      if (auth['scope.werun']) return true
-
-      // 之前明确拒绝过：只能去设置页打开，wx.authorize 不会再弹窗
-      if (auth['scope.werun'] === false) {
-        return wxp(wx.showModal, {
-          title: '需要微信运动权限',
-          content: '读取步数需要授权「微信运动」，是否前往设置页打开？',
-          confirmText: '去设置'
-        }).then(function (modal) {
-          if (!modal.confirm) return false
-          return wxp(wx.openSetting).then(function (opened) {
-            return !!(opened.authSetting && opened.authSetting['scope.werun'])
-          })
-        })
-      }
-
-      // 首次：拉起授权弹窗
-      return wxp(wx.authorize, { scope: 'scope.werun' }).then(
-        function () { return true },
-        function (err) {
-          console.warn('[walk-journey] authorize 失败：', err)
-          return false
-        }
-      )
-    })
-  },
-
-  // ---------- 主流程：取步数 -> 云函数解密/落库/推送 ----------
+  // ---------- 主流程：取步数 -> 云函数解密/落库/推送（共享 utils/step-sync） ----------
   onStepsSynced(r) {
     this.applyProgress(r.todaySteps,r.totalSteps,r.record)
     this.refreshJourney()
@@ -225,77 +186,38 @@ Page({
   onSyncTap() {
     const that = this
     if (this.data.syncing) return
-    if (!require('../../utils/cloud-ready')()) {this.setData({tip:'未连接云环境，当前仅可本地使用'});return}
-    const auto = require('../../utils/auto-sync')
-    if (!auto.beginManual()) {
-      wx.showToast({title:'正在同步微信运动',icon:'none'})
-      return
-    }
     this.setData({ syncing: true, tip: '' })
 
-    return this.ensureWerunAuth()
-      .then(function (granted) {
-        if (!granted) {
-          that.setData({ tip: '没有拿到「微信运动」权限，无法读取步数。请确认微信里已开启「微信运动」，再点一次同步。' })
-          return null
-        }
+    return stepSync.syncNow().then(function (r) {
+      if (r && r.busy) {
+        wx.showToast({ title: '正在同步微信运动', icon: 'none' })
+        return
+      }
+      if (!r || !r.ok) {
+        that.setData({ tip: (r && r.message) || '同步失败，请稍后再试' })
+        return
+      }
 
-        return wxp(wx.getWeRunData).then(function (weRun) {
-          // wx.login 只给下方 crypto 兜底方案用；cloudID 方案不需要它
-          return wxp(wx.login)
-            .catch(function () { return null })
-            .then(function (login) {
-              // 与线上 getSteps 相同的协议，不改云端函数
-              const payload = {
-                encryptedData: weRun.encryptedData,
-                iv: weRun.iv,
-                code: login && login.code,
-                clientDate: todayStr()
-              }
-              if (weRun.cloudID) payload.weRunData = wx.cloud.CloudID(weRun.cloudID)
-              return wx.cloud.callFunction({ name: GET_STEPS_FN, data: payload })
-            })
-        })
-      })
-      .then(function (res) {
-        if (!res) return
-        const r = res.result || {}
-        if (!r.ok) {
-          that.setData({ tip: r.message || doctor.friendlyText({ errMsg: String(r.code || '') }, GET_STEPS_FN) })
-          return
-        }
-        if (!require('../../utils/step-day').valid(r)) {
-          that.setData({tip:'步数日期或读数需要重新核对，请再次同步'})
-          return
-        }
-        that.applyProgress(r.todaySteps, r.totalSteps, r.record)
+      that.applyProgress(r.todaySteps, r.totalSteps, r.record)
+      that.refreshJourney()
 
-        // 把今日步数喂给剧情引擎：推进节点 + 写剧情日志（失败不影响主流程）
-        try {
-          journey.syncSteps(r.todaySteps, {date:r.date})
-          auto.markSuccess()
-        } catch (err) {
-          console.warn('[walk-journey] journey.syncSteps 失败：', err)
-        }
-        that.refreshJourney()
+      const api = that.describeApi(r.api)
+      that.setData({ apiOk: api.apiOk, apiText: api.apiText, tip: '' })
 
-        const api = that.describeApi(r.api)
-        that.setData({ apiOk: api.apiOk, apiText: api.apiText, tip: '' })
+      wx.showToast({
+        title: '已同步 ' + formatNumber(r.todaySteps) + ' 步',
+        icon: 'none',
+        duration: 1500
+      })
 
-        wx.showToast({
-          title: '已同步 ' + formatNumber(r.todaySteps) + ' 步',
-          icon: 'none',
-          duration: 1500
-        })
-      })
-      .catch(function (err) {
-        console.error('[walk-journey] 同步失败：', err)
-        that.setData({ tip: doctor.friendlyText(err, GET_STEPS_FN) })
-      })
-      .then(function () {
-        auto.endManual()
-        that.setData({ syncing: false })
-      })
+      // 立刻尝试把刚变的本地进度写回云端存档（失败会保持 pending，下次再传）
+      try { progressSync.flush() } catch (e) { /* ignore */ }
+    }).catch(function (err) {
+      console.error('[walk-journey] 同步失败：', err)
+      that.setData({ tip: (err && err.message) || '同步失败' })
+    }).then(function () {
+      that.setData({ syncing: false })
+    })
   },
 
   describeApi(api) {

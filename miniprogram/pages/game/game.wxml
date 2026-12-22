@@ -130,10 +130,10 @@
     <button class="btn" bindtap="goDaily">每日任务</button>
     <button class="btn" bindtap="goRoster">人物图鉴 · 3D</button>
     <button class="btn advance" bindtap="goTasks">前往下一任务</button>
-    <button class="btn full" bindtap="goSync">去同步步数</button>
+    <button class="btn full" bindtap="goStats">旅途统计 · 路线地图</button>
   </view>
 
-  <view class="tip">首次在首页授权微信运动后，步数会自动更新。想马上查看新进度，也可以手动同步。</view>
+  <view class="tip">进入旅途时已同步微信运动并开启自动同步；在「旅途统计」里可随时手动同步、查看走了多远和地图。</view>
 </view>
 
 

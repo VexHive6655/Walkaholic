@@ -35,20 +35,22 @@
     </view>
   </scroll-view>
 
-  <!-- 地图 -->
-  <map
-    class="map"
-    latitude="{{latitude}}"
-    longitude="{{longitude}}"
-    scale="{{scale}}"
-    markers="{{markers}}"
-    polyline="{{polyline}}"
-    include-points="{{includePoints}}"
-    show-location="{{false}}"
-    enable-zoom="{{true}}"
-    enable-scroll="{{true}}"
-    bindmarkertap="onMarkerTap"
-  ></map>
+  <!-- 高精细度像素地图（canvas 2D，不再使用原生 map 组件） -->
+  <view class="atlas">
+    <view class="atlas-head">
+      <text class="atlas-title">PIXEL ROUTE ATLAS</text>
+      <text class="atlas-sub">{{catName}} · {{routeName}}</text>
+    </view>
+    <view class="atlas-frame">
+      <canvas type="2d" id="pixelmap" class="pixelmap"></canvas>
+    </view>
+    <view class="atlas-foot">
+      <text class="lg lg-done">■ 已走</text>
+      <text class="lg lg-todo">▪ 未走</text>
+      <text class="lg lg-cur">◆ 当前位置</text>
+      <text class="lg lg-tip">点上方路线切换 · 地图随步数点亮</text>
+    </view>
+  </view>
 
   <!-- 进度 -->
   <view class="panel">
@@ -73,5 +75,5 @@
     <view class="note">{{routeNote}}</view>
   </view>
 
-  <view class="tip">步数按 0.72 米/步换算；绿线是已走部分，虚线是剩下的路。</view>
+  <view class="tip">步数按 0.72 米/步换算；金色点阵是已走部分，米色点线是剩下的路。长线使用真实海岸线的像素世界地图，登山线使用像素等高线地形。</view>
 </view>
