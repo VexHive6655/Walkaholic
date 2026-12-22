@@ -23,6 +23,9 @@ ok(wj.indexOf('progressSync.flush()') >= 0, '进入前尝试把进度写回云�
 ok(wj.indexOf('wx.onWindowResize') >= 0, '欢迎页监听窗口变化并重算 canvas')
 const wwxss = read('pages/welcome/welcome.wxss')
 ok(wwxss.indexOf('env(safe-area-inset-bottom)') >= 0 && wwxss.indexOf('min-height: 100vh') >= 0, '欢迎页 wxss 有安全区与弹性全屏布局')
+ok(/<view class="stage">[\s\S]*<canvas[^>]*id="cover"/.test(ww), '封面 canvas 在普通文档流 .stage 中（不叠在按钮/文字上）')
+const coverBlock = wwxss.match(/\.cover\s*\{[^}]*\}/)
+ok(!!coverBlock && coverBlock[0].indexOf('position: absolute') < 0 && wwxss.indexOf('height: 42vh') >= 0, '封面有明确高度且不再绝对定位盖住按钮')
 
 console.log('\n=== 2. 进入后仍是原来的旅途界面，并新增旅途统计入口 ===')
 const gw = read('pages/game/game.wxml')

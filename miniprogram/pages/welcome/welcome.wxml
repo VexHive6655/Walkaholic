@@ -1,16 +1,17 @@
 <!-- pages/welcome/welcome.wxml —— 扫码第一页：登录 + 进入旅途 -->
 <view class="welcome">
-  <canvas type="2d" id="cover" class="cover"></canvas>
-  <view class="veil"></view>
-
   <view class="top">
     <view class="brand">{{brand}}</view>
     <view class="tagline">{{tagline}}</view>
   </view>
 
+  <!-- 封面动画放在普通文档流里，不再绝对定位盖在文字上：避免真机/模拟器 canvas 层级压住按钮 -->
+  <view class="stage">
+    <canvas type="2d" id="cover" class="cover"></canvas>
+  </view>
+
   <view class="hero">
-    <view class="hero-title">每一步</view>
-    <view class="hero-title">都是一段<text class="hero-gold">旅途</text></view>
+    <view class="hero-title">每一步，都是一段<text class="hero-gold">旅途</text></view>
     <view class="hero-sub">微信运动步数 · 点亮三条像素世界</view>
   </view>
 

@@ -1,4 +1,6 @@
-/* pages/welcome/welcome.wxss —— 登录/入口页（深色像素风，安全区/多屏适配） */
+/* pages/welcome/welcome.wxss —— 登录/入口页（深色像素风，安全区/多屏适配）
+   重要：封面 canvas 放在 .stage 普通文档流里（有明确高度），文字/按钮在它下面，
+   不再绝对定位叠在 canvas 上——微信同层 canvas 重新初始化后可能盖住绝对定位的按钮。 */
 page {
   background: #08121a;
 }
@@ -16,32 +18,8 @@ page {
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
 }
 
-.cover {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.veil {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(4, 10, 16, 0.72) 0%, rgba(4, 10, 16, 0.16) 30%, rgba(4, 10, 16, 0.42) 58%, rgba(4, 10, 16, 0.94) 100%);
-}
-
-.top, .hero, .account, .enter-area {
-  position: relative;
-  z-index: 1;
-}
-
 .top {
-  padding: 32rpx 44rpx 0;
+  padding: 28rpx 44rpx 0;
 }
 
 .brand {
@@ -59,21 +37,37 @@ page {
   color: #d8c79f;
 }
 
+/* ---------- 像素旅人封面动画：普通流，有明确高度 ---------- */
+.stage {
+  width: 100%;
+  height: 42vh;
+  min-height: 300rpx;
+  max-height: 620rpx;
+  margin-top: 18rpx;
+  position: relative;
+  background: #06131c;
+  border-top: 2rpx solid #244552;
+  border-bottom: 2rpx solid #244552;
+  overflow: hidden;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 主文案 ---------- */
 .hero {
-  flex: 1;
-  min-height: 200rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 24rpx 44rpx 12rpx;
+  padding: 18rpx 44rpx 0;
 }
 
 .hero-title {
-  font-size: 54rpx;
-  line-height: 1.2;
+  font-size: 40rpx;
+  line-height: 1.25;
   font-weight: 800;
   color: #fff7e0;
-  text-shadow: 4rpx 4rpx 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 3rpx 3rpx 0 rgba(0, 0, 0, 0.6);
 }
 
 .hero-gold {
@@ -81,19 +75,18 @@ page {
 }
 
 .hero-sub {
-  margin-top: 14rpx;
-  font-size: 24rpx;
+  margin-top: 8rpx;
+  font-size: 22rpx;
   line-height: 1.5;
   letter-spacing: 1rpx;
   color: #e6d7b1;
-  text-shadow: 1rpx 1rpx 0 rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- 账号 / 头像 ---------- */
 .account {
   display: flex;
   align-items: center;
-  margin: 0 32rpx;
+  margin: 20rpx 32rpx 0;
   padding: 20rpx 22rpx;
   border: 3rpx solid rgba(212, 175, 55, 0.65);
   background: rgba(9, 17, 24, 0.84);
@@ -188,9 +181,10 @@ page {
   opacity: 0.5;
 }
 
-/* ---------- 进入旅途 ---------- */
+/* ---------- 进入旅途（始终在文档流末尾，不再被 canvas 盖住） ---------- */
 .enter-area {
-  padding: 26rpx 34rpx 0;
+  margin-top: auto;
+  padding: 24rpx 34rpx 0;
 }
 
 .enter-btn {
@@ -245,26 +239,36 @@ page {
 
 /* 矮屏 / 分屏：压一压留白，保证主按钮仍在首屏 */
 @media (max-height: 640px) {
+  .top {
+    padding-top: 16rpx;
+  }
+  .stage {
+    height: 26vh;
+    min-height: 220rpx;
+    margin-top: 10rpx;
+  }
   .hero {
-    min-height: 120rpx;
-    padding-top: 12rpx;
-    padding-bottom: 8rpx;
+    padding-top: 10rpx;
   }
   .hero-title {
-    font-size: 42rpx;
+    font-size: 34rpx;
   }
   .hero-sub {
-    margin-top: 6rpx;
-    font-size: 22rpx;
+    margin-top: 4rpx;
+    font-size: 20rpx;
   }
   .account {
     padding-top: 14rpx;
     padding-bottom: 14rpx;
+    margin-top: 12rpx;
   }
   .enter-area {
-    padding-top: 18rpx;
+    padding-top: 12rpx;
   }
   .enter-btn {
     min-height: 96rpx;
+  }
+  .enter-hint {
+    margin-top: 10rpx;
   }
 }
