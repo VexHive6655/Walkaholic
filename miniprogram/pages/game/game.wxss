@@ -6,6 +6,8 @@ page {
 .game {
   min-height: 100vh;
   padding: 20rpx 20rpx 40rpx;
+  padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
   background: #121212;
   color: #f4e8c1;
   font-family: "Courier New", Consolas, monospace;
@@ -227,9 +229,13 @@ page {
   color: #a89f91;
 }
 
+.walk-card button.btn,
 .walk-card .btn {
-  width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
   margin-top: 14rpx;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 /* ---------- 进度 ---------- */
@@ -389,27 +395,33 @@ page {
   color: #5cd67d;
 }
 
-/* ---------- 按钮（两列 Grid，内容驱动尺寸；不依赖 nth-child / 固定行高） ---------- */
+/* ---------- 按钮 ----------
+   主界面操作区用「两列 Flex」而不是 CSS Grid：老 WebView / 老基础库不一定支持 Grid。
+   button 在 style:"v2" 下有默认 width:184px + 左右 auto margin，仅用 .btn 类有时覆盖不掉，
+   在不同机型上会表现为按钮宽度不一致 / 两列错位；这里用 button.btn 标签+类选择器 + !important 明确覆盖。 */
 .controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
   margin-top: 18rpx;
 }
 
+button.btn,
 .btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: auto;
   min-width: 0;
   min-height: 88rpx;
   height: auto;
   margin: 0;
   padding: 12rpx 10rpx;
+  box-sizing: border-box;
   line-height: 1.4;
   font-size: 22rpx;
   font-family: inherit;
+  font-weight: normal;
   text-align: center;
   white-space: normal;
   word-break: break-word;
@@ -417,6 +429,23 @@ page {
   color: #f4e8c1;
   border: 4rpx solid #7a6b5d;
   border-radius: 0;
+}
+
+/* 一行两个：宽度 = 50% - 半个列间距（6rpx），由 space-between 自动留出 12rpx 中缝 */
+.controls button.btn,
+.controls .btn {
+  flex: 0 0 calc(50% - 6rpx);
+  width: calc(50% - 6rpx) !important;
+  max-width: calc(50% - 6rpx) !important;
+  margin: 0 0 12rpx 0 !important;
+}
+
+/* 第 7 个按钮独占一行 */
+.controls button.btn.full,
+.controls .btn.full {
+  flex-basis: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .btn.primary {
@@ -429,12 +458,6 @@ page {
   background: #8c6239;
   border-color: #d4af37;
   color: #ffffff;
-}
-
-.btn.full {
-  width: auto;
-  grid-column: 1 / -1;
-  margin: 0;
 }
 
 .btn::after {

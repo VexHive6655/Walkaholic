@@ -97,12 +97,15 @@ page {
   flex: none;
 }
 
-.avatar-btn {
+/* button 在 style:"v2" 下带默认 width:184px / 左右 auto margin，必须用标签+类选择器 + !important 覆盖 */
+button.avatar-btn {
   position: relative;
-  width: 104rpx;
-  height: 104rpx;
-  padding: 0;
-  margin: 0;
+  box-sizing: border-box;
+  width: 104rpx !important;
+  height: 104rpx !important;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
   border-radius: 6rpx;
   background: #1a2b31;
   border: 3rpx solid #d4af37;
@@ -162,13 +165,18 @@ page {
   margin-top: 10rpx;
 }
 
-.mini-btn {
+button.mini-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: auto !important;
+  min-width: 0;
+  max-width: 100%;
   min-height: 54rpx;
+  height: auto;
+  box-sizing: border-box;
   padding: 0 18rpx;
-  margin: 0 12rpx 8rpx 0;
+  margin: 0 12rpx 8rpx 0 !important;
   font-size: 22rpx;
   line-height: 1.4;
   color: #f4e8c1;
@@ -187,13 +195,15 @@ page {
   padding: 24rpx 34rpx 0;
 }
 
-.enter-btn {
+button.enter-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
   min-height: 112rpx;
-  margin: 0;
+  margin: 0 !important;
   padding: 18rpx 24rpx;
   font-size: 42rpx;
   font-weight: 800;
@@ -265,7 +275,7 @@ page {
   .enter-area {
     padding-top: 12rpx;
   }
-  .enter-btn {
+  button.enter-btn {
     min-height: 96rpx;
   }
   .enter-hint {

@@ -39,7 +39,7 @@ const appjs = fs.readFileSync(path.resolve(__dirname, '..', 'miniprogram', 'app.
 ok(appjs.indexOf("reLaunch({ url: '/pages/welcome/welcome' })") >= 0, '退出体验模式后回欢迎页')
 ok(gj.indexOf('wx.onWindowResize') >= 0, 'game 页监听窗口改变后重算 canvas')
 const gwxss = read('pages/game/game.wxss')
-ok(gwxss.indexOf('display: grid') >= 0 && gwxss.indexOf('grid-template-columns: repeat(2, minmax(0, 1fr))') >= 0, '按钮改用两列 grid（不再依赖 nth-child 百分比）')
+ok(gwxss.indexOf('display: flex') >= 0 && gwxss.indexOf('flex: 0 0 calc(50% - 6rpx)') >= 0 && gwxss.indexOf('calc(50% - 6rpx) !important') >= 0 && gwxss.indexOf('display: grid') < 0, '按钮改用两列 Flex（不再依赖 nth-child 百分比；覆盖 button v2 默认宽度；不依赖 Grid 兼容性）')
 ok(gwxss.indexOf('height: 84rpx') < 0 && gwxss.indexOf('min-height: 88rpx') >= 0, '按钮内容驱动高度，不固定 84rpx 行高')
 
 console.log('\n=== 3. 头像：临时路径不入库，cloud fileID 才持久 ===')
