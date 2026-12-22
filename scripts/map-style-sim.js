@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// 「我走了多远」像素地图艺术升级守卫（参考 walkaholic_12.md）
+// 「我走了多远」像素地图艺术升级守卫（walkaholic_12.md + 矢量-像素混合 LOD）
 //   node scripts/map-style-sim.js
-// 检查：新调色板 / 相机缩放拖动 / LOD 地形 / 动画 / 触摸接入 / 页面像素手账风 / 12 条路线仍正常。
+// 检查：新调色板 / 相机 / LOD 地形 / 矢量路线 / 矢量地形 / 矢量海岸线 / 登山等高线加密 /
+//       动效 / 触摸接入 / 页面像素手账风 / 12 条路线仍正常。
 const path = require('path')
 const fs = require('fs')
 const ROOT = path.resolve(__dirname, '..', 'miniprogram')
@@ -16,12 +17,17 @@ const mjs = read('pages/map/map.js')
 const mwx = read('pages/map/map.wxml')
 const mss = read('pages/map/map.wxss')
 const mjson = JSON.parse(read('pages/map/map.json'))
+const pmSrc = read('utils/pixel-map.js')
 
 function makeCtx() {
-  const calls = { fillRect: 0, drawImage: 0, fillText: 0, colors: {} }
+  const calls = { fillRect: 0, drawImage: 0, fillText: 0, stroke: 0, fill: 0, beginPath: 0, moveTo: 0, lineTo: 0, bezier: 0, colors: {} }
   return {
     calls: calls,
     fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: '',
+    lineJoin: '',
     font: '',
     textBaseline: '',
     globalAlpha: 1,
@@ -31,6 +37,17 @@ function makeCtx() {
     restore: function () {},
     translate: function () {},
     scale: function () {},
+    rotate: function () {},
+    beginPath: function () { calls.beginPath++ },
+    moveTo: function () { calls.moveTo++ },
+    lineTo: function () { calls.lineTo++ },
+    closePath: function () {},
+    bezierCurveTo: function () { calls.bezier++ },
+    quadraticCurveTo: function () {},
+    arc: function () {},
+    stroke: function () { calls.stroke++ },
+    fill: function () { calls.fill++ },
+    setLineDash: function () {},
     drawImage: function () { calls.drawImage++ },
     measureText: function (t) { return { width: String(t).length * 6 } },
     fillText: function () { calls.fillText++ },
@@ -56,7 +73,7 @@ ok(near(cam.cx, 170) && near(cam.cy, 140), '1.0x 时拖动被边界锁在居中'
 cam.zoomAt(2, 170, 140)
 ok(near(cam.scale, 2) && near(cam.cx, 170) && near(cam.cy, 140), '中心放大到 2.0x')
 cam.pan(40, -20)
-ok(near(cam.cx, 150) && near(cam.cy, 150), '2.0x 时拖动按比例平移（手指右移 → 视野左移）')
+ok(near(cam.cx, 150) && near(cam.cy, 150), '2.0x 时拖动按比例平移')
 cam.zoomAt(10, 170, 140)
 ok(near(cam.scale, 3.5), '缩放上限 3.5x')
 cam.zoomAt(0.01, 170, 140)
@@ -120,6 +137,7 @@ ok(c1.calls.fillRect > 80, '地形 / 路线 / 站点都画出来了（fillRect '
 ok(c1.calls.fillText >= 2, '起点 / 终点标签都画了')
 ok(c1.calls.colors['#e8dcc8'] >= 1, '风车已绘制')
 ok(c1.calls.colors['#ffd166'] >= 1, '已走路线 / 终点用亮金')
+ok(c1.calls.bezier === 0 && c1.calls.stroke === 0, '1.0x 低倍率：仍是纯像素点阵（不走矢量路线）')
 const c3 = makeCtx()
 let threw3 = ''
 try {
@@ -128,9 +146,12 @@ try {
   PM.paintWorld(c3, { W: 340, H: 280, route: eur, split: split, done: false, passedIndex: 1, image: {}, cam: cam3, tick: 100, cache: {} })
 } catch (e) { threw3 = e.message }
 ok(!threw3, '3.5x 放大后仍能正常绘制', threw3)
+ok(c3.calls.bezier >= 2, '3.5x：路线切换为矢量曲线（bezierCurveTo ' + c3.calls.bezier + '）')
+ok(c3.calls.stroke >= 3, '3.5x：矢量路线 + 海岸线 + 矢量地形都有 stroke（' + c3.calls.stroke + '）')
+ok(c3.calls.fill >= 3, '3.5x：矢量地形（山/树等）有填充（' + c3.calls.fill + '）')
 const cSnow = makeCtx()
 PM.TERRAIN_DRAWERS.mountain(cSnow, 50, 50, 6, true)
-ok(cSnow.calls.colors['#ffffff'] >= 1 && cSnow.calls.colors['#f2f5f7'] >= 1, '高倍山丘出现雪顶')
+ok(cSnow.calls.colors['#ffffff'] >= 1 && cSnow.calls.colors['#f2f5f7'] >= 1, '矢量雪顶功能存在（像素雪顶也保留）')
 const kal = D.ROUTES.filter(function (r) { return r.id === 'kailash' })[0]
 const c4 = makeCtx()
 let threw4 = ''
@@ -144,8 +165,37 @@ try {
 ok(!threw4, 'paintTopo 正常绘制（无异常）', threw4)
 ok(c4.calls.fillRect > 1000, '登山等高线地形已绘制（fillRect ' + c4.calls.fillRect + '）')
 ok(c4.calls.colors['rgba(35,31,52,0.34)'] >= 1, '等高线使用统一深色描边')
+const c5 = makeCtx()
+let threw5 = ''
+try {
+  const cam5 = PM.createMapCamera(340, 280)
+  cam5.zoomAt(3.5, 170, 140)
+  PM.paintTopo(c5, {
+    W: 340, H: 280, route: kal,
+    split: { done: [kal.points[0]], todo: kal.points.slice(), cur: kal.points[0], passedIndex: 0 },
+    done: false, passedIndex: 0, cam: cam5, tick: 5, cache: {}
+  })
+} catch (e) { threw5 = e.message }
+ok(!threw5, '3.5x 登山等高线也能正常绘制', threw5)
+ok(c5.calls.stroke >= 2, '3.5x 登山线出现矢量等高线 + 矢量图标（stroke ' + c5.calls.stroke + '）')
+ok(Math.abs(c5.calls.fillRect - c4.calls.fillRect) / Math.max(1, c4.calls.fillRect) < 0.6, '等高线网格按屏幕像素恒定采样（低/高倍 fillRect 量级一致）')
 
-console.log('=== 5. 页面接入：手势 / 动画 / 重置视角 / 图源 ===')
+console.log('=== 5. 矢量 LOD（getDetailLevel / 矢量路线 / 矢量海岸线） ===')
+ok(typeof PM.getDetailLevel === 'function', '导出 getDetailLevel(scale)')
+ok(PM.getDetailLevel(1) === 0 && PM.getDetailLevel(1.3) === 0, '≤1.3x：纯像素总览')
+ok(near(PM.getDetailLevel(2.8), 1) && PM.getDetailLevel(3.5) === 1, '≥2.8x：完全矢量细节')
+ok(PM.getDetailLevel(2) > 0.4 && PM.getDetailLevel(2) < 0.5, '2.0x 处于过渡区间')
+ok(typeof PM.smoothPath === 'function' && typeof PM.drawVectorTrail === 'function', '导出矢量平滑路径与矢量路线')
+const coast = require(path.join(ROOT, 'utils/map-coast.js'))
+ok(coast && Array.isArray(coast.rings) && coast.rings.length > 100, '矢量海岸线数据已生成（' + (coast.rings ? coast.rings.length : 0) + ' 个环）')
+ok(coast.rings.every(function (r) { return Array.isArray(r) && r.length >= 10 && r.length % 2 === 0 }), '海岸线环格式正确（闭合、按 x2,y2 成对）')
+ok(pmSrc.indexOf("require('./map-coast')") >= 0 && pmSrc.indexOf('drawCoast') >= 0, '像素地图接入矢量海岸线')
+ok(pmSrc.indexOf('imageSmoothingEnabled = detail > 0.45') >= 0, '高倍打开位图双线性平滑（不再大色块马赛克）')
+ok(pmSrc.indexOf('drawVectorTerrain') >= 0 && pmSrc.indexOf('vectorMountain') >= 0 && pmSrc.indexOf('vectorTree') >= 0 && pmSrc.indexOf('vectorWindmill') >= 0, '高倍地形切矢量线稿')
+ok(pmSrc.indexOf('contourAtLevel') >= 0 && pmSrc.indexOf('cb = cell / s') >= 0, '登山线按屏幕逻辑像素恒定采样 + marching squares 矢量等高线')
+ok(pmSrc.indexOf('const detail = getDetailLevel(s)') >= 0, 'paintWorld / paintTopo 使用 getDetailLevel')
+
+console.log('=== 6. 页面接入：手势 / 动画 / 重置视角 / 图源 ===')
 ok(mjs.indexOf('pixelMap.createMapCamera') >= 0 && mjs.indexOf('this.mapCam') >= 0, 'map.js 接入相机')
 ok(mjs.indexOf('onTouchStart') >= 0 && mjs.indexOf('onTouchMove') >= 0 && mjs.indexOf('onTouchEnd') >= 0, '双指缩放 + 单指拖动手势')
 ok(mjs.indexOf('zoomAt(') >= 0 && mjs.indexOf('cam.pan(') >= 0, '调用 camera.zoomAt / pan')
@@ -153,17 +203,16 @@ ok(mjs.indexOf('onResetView') >= 0 && mjs.indexOf('mapCam.reset()') >= 0, '重�
 ok(mjs.indexOf('startAnim') >= 0 && mjs.indexOf('stopAnim') >= 0 && mjs.indexOf('onHide') >= 0, '动效循环 + 页面隐藏时停止')
 ok(mjs.indexOf('cam: this.mapCam') >= 0 && mjs.indexOf('tick: this._tick') >= 0 && mjs.indexOf('cache: this._mapCache') >= 0, 'paintMap 传入 cam / tick / 地形缓存')
 ok(mjs.indexOf("img.src = '/images/map/pixel-world.png'") >= 0, '图源仍是 pixel-world.png（已重映射为明快色）')
-ok(mwx.indexOf('catchtouchmove="onTouchMove"') >= 0 && mwx.indexOf('bindtouchstart="onTouchStart"') >= 0 && mwx.indexOf('bindtouchend="onTouchEnd"') >= 0, 'canvas 绑定触摸事件（catchtouchmove 防止拖动时页面滚动）')
+ok(mwx.indexOf('catchtouchmove="onTouchMove"') >= 0 && mwx.indexOf('bindtouchstart="onTouchStart"') >= 0 && mwx.indexOf('bindtouchend="onTouchEnd"') >= 0, 'canvas 绑定触摸事件')
 ok(mwx.indexOf('bindtap="onResetView"') >= 0 && mwx.indexOf('双指缩放 1.0×–3.5×') >= 0, '有「重置视角」与手势提示')
 ok(mwx.indexOf('PIXEL ROUTE ATLAS') >= 0, '保留像素图鉴标题条')
 
-console.log('=== 6. 页面像素手账风（与旅途统计一致） ===')
+console.log('=== 7. 页面像素手账风（与旅途统计一致） ===')
 ok(mjson.navigationBarTitleText === '我走了多远' && mjson.navigationBarBackgroundColor === '#183630' && mjson.navigationBarTextStyle === 'white', '导航栏：标题「我走了多远」+ 墨绿底白字')
 ok(mss.indexOf('var(--bg-deep') >= 0 && mss.indexOf('var(--paper-bg') >= 0 && mss.indexOf('var(--accent-gold') >= 0, '用全局设计令牌（墨绿 / 羊皮纸 / 琥珀金）')
 ok(mss.indexOf('#f5f7fa') < 0 && mss.indexOf('#07c160') < 0 && mss.indexOf('border-radius') < 0, '旧白底 / 微信绿 / 圆角已移除')
 ok(/\.atlas\s*\{[^}]*border:\s*4rpx solid var\(--ink-outline/.test(mss) && /\.atlas\s*\{[^}]*box-shadow:\s*6rpx 6rpx 0 var\(--bg-shadow/.test(mss), '地图框：硬边像素阴影 + 深色描边')
 ok(/\.pixel-card\s*\{[^}]*var\(--paper-bg/.test(mss), '进度卡是羊皮纸卡')
-// 原数据绑定全部保留
 const bindings = ['kmText', 'stepsText', 'lapText', 'catName', 'routeName', 'categories', 'catId', 'routes', 'routeId',
   'routeKmText', 'fromTo', 'percent', 'percentText', 'done', 'times', 'remainText', 'nearText', 'routeNote']
 const lost = bindings.filter(function (b) { return mwx.indexOf(b) < 0 })
@@ -172,5 +221,5 @@ const handlers = ['onPickCat', 'onPickRoute', 'onTouchStart', 'onTouchMove', 'on
 const lostH = handlers.filter(function (h) { return mwx.indexOf(h) < 0 })
 ok(lostH.length === 0, '6 个交互事件全部在页面上', lostH.join(','))
 
-console.log('\n' + (failed === 0 ? '我走了多远 · 像素地图艺术升级检查通过 ✅' : failed + ' 项失败 ❌'))
+console.log('\n' + (failed === 0 ? '我走了多远 · 像素地图艺术升级（含矢量 LOD）检查通过 ✅' : failed + ' 项失败 ❌'))
 process.exit(failed === 0 ? 0 : 1)

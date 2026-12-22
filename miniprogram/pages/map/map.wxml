@@ -67,7 +67,7 @@
       <text class="lg lg-cur">◆ 当前位置</text>
       <text class="lg-reset" bindtap="onResetView">↺ 重置视角</text>
     </view>
-    <view class="atlas-hint">双指缩放 1.0×–3.5× · 单指拖动 · 放大后显现树 / 山 / 仙人掌 / 浪花</view>
+    <view class="atlas-hint">双指缩放 1.0×–3.5× · 单指拖动 · 放大后路线 / 地形 / 海岸线逐渐细化为矢量线稿</view>
   </view>
 
   <!-- 进度 -->
