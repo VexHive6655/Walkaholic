@@ -12,7 +12,7 @@
 
   <view class="hero">
     <view class="hero-title">每一步，都是一段<text class="hero-gold">旅途</text></view>
-    <view class="hero-sub">微信运动步数 · 点亮三条像素世界</view>
+    <view class="hero-sub">运动步数-跨越世界的旅途</view>
   </view>
 
   <view class="account">
