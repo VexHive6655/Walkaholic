@@ -128,8 +128,9 @@ Page({
         that._tick = (that._tick || 0) + 1
         that.paintMap()
       }
-      const s = that.mapCam ? that.mapCam.scale : 1
-      const interval = st.route.cat === 'mountain' ? 260 : (130 + Math.round(110 * pixelMap.getDetailLevel(s)))
+      const s = (that.mapCam && isFinite(that.mapCam.scale)) ? that.mapCam.scale : 1
+      const d = isFinite(pixelMap.getDetailLevel(s)) ? pixelMap.getDetailLevel(s) : 0
+      const interval = st.route.cat === 'mountain' ? 260 : (130 + Math.round(110 * d))
       that._animTimer = setTimeout(tick, interval)
     }
     this._animTimer = setTimeout(tick, 130)
@@ -209,6 +210,10 @@ Page({
     const ctx = this.mapCtx
     const st = this._mapData
     if (!ctx || !st || !this.mapW) return
+    // 相机状态异常（NaN 等）时直接复位，防止异常值进入任何绘制调用
+    if (this.mapCam && (!isFinite(this.mapCam.scale) || !isFinite(this.mapCam.cx) || !isFinite(this.mapCam.cy))) {
+      this.mapCam.reset()
+    }
     ctx.setTransform(this.mapDpr, 0, 0, this.mapDpr, 0, 0)
     ctx.clearRect(0, 0, this.mapW, this.mapH)
     const opts = {
@@ -454,8 +459,19 @@ Page({
       this._lastTouch = null
       this._lastPinch = 0
     }
-    // 松手 / 抬手：立即补一帧「完整细节」帧（手势中画的是快速帧）
-    if (t.length === 0) this.flushPaint()
+    // 松手 / 抬手：延时 120ms 再补「完整细节」帧（手势中画的是快速帧），
+    // 避免与手势尾帧在同一个事件循环里连画两帧，减少渲染器瞬时压力
+    if (t.length === 0) {
+      const that = this
+      if (this._paintTimer) {
+        clearTimeout(this._paintTimer)
+        this._paintTimer = null
+      }
+      setTimeout(function () {
+        that._lastPaintAt = 0
+        that.flushPaint()
+      }, 120)
+    }
   },
 
   onResetView() {

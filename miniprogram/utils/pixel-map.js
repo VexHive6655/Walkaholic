@@ -90,12 +90,14 @@ function createMapCamera(W, H) {
     },
 
     pan(dx, dy) {
+      if (!isFinite(dx) || !isFinite(dy)) return
       this.cx -= dx / this.scale
       this.cy -= dy / this.scale
       this.clamp()
     },
 
     zoomAt(factor, sx, sy) {
+      if (!isFinite(factor) || !isFinite(sx) || !isFinite(sy) || factor <= 0) return
       const next = Math.max(this.minScale, Math.min(this.maxScale, this.scale * factor))
       const wx = this.cx + (sx - this.W / 2) / this.scale
       const wy = this.cy + (sy - this.H / 2) / this.scale
@@ -928,17 +930,20 @@ function paintTopo(ctx, opts) {
     }
   }
 
-  // 矢量等高线（放大后逐渐显现）：同一网格上的 marching squares 曲线（手势快速帧跳过）
-  if (!fast && detail > 0.2) {
-    ctx.save()
-    ctx.beginPath()
-    for (let k = 1; k < 6; k++) contourAtLevel(grid, cols, rows, k / 6, xAt, yAt, ctx)
-    ctx.strokeStyle = 'rgba(35,31,52,' + (0.18 + 0.42 * detail).toFixed(3) + ')'
-    ctx.lineWidth = Math.max(0.8, Math.min(2, s * 0.5))
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
-    ctx.stroke()
-    ctx.restore()
+  // 矢量等高线（放大后逐渐显现）：同一网格上的 marching squares 曲线。
+  // 分档（每条等高线一条 path）绘制并限制规模：避免把上万段塞进单条 path 在部分设备/模拟器上崩原生渲染器
+  if (!fast && detail > 0.45 && cols * rows <= 25000) {
+    for (let k = 2; k < 6; k++) {
+      ctx.save()
+      ctx.beginPath()
+      contourAtLevel(grid, cols, rows, k / 6, xAt, yAt, ctx)
+      ctx.strokeStyle = 'rgba(35,31,52,' + (0.18 + 0.42 * detail).toFixed(3) + ')'
+      ctx.lineWidth = Math.max(0.8, Math.min(2, s * 0.5))
+      ctx.lineJoin = 'round'
+      ctx.lineCap = 'round'
+      ctx.stroke()
+      ctx.restore()
+    }
   }
 
   const toS = function (b) { return [(b[0] - cam.cx) * s + W / 2, (b[1] - cam.cy) * s + H / 2] }

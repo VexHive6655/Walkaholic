@@ -219,7 +219,7 @@ ok(coast && Array.isArray(coast.rings) && coast.rings.length > 100, '矢量海�
 ok(coast.rings.every(function (r) { return Array.isArray(r) && r.length >= 10 && r.length % 2 === 0 }), '海岸线环格式正确（闭合、按 x2,y2 成对）')
 ok(pmSrc.indexOf("require('./map-coast')") >= 0 && pmSrc.indexOf('drawCoast') >= 0, '像素地图接入矢量海岸线')
 ok(pmSrc.indexOf('imageSmoothingEnabled = detail > 0.45') >= 0, '高倍打开位图双线性平滑（不再大色块马赛克）')
-ok(pmSrc.indexOf('const fast = !!opts.fast') >= 0 && pmSrc.indexOf('if (!fast) drawCoast') >= 0 && pmSrc.indexOf('if (!fast && detail > 0.2)') >= 0, 'pixel-map：fast 快速帧（跳过海岸线 / 等高线 / 地形 / 文字）')
+ok(pmSrc.indexOf('const fast = !!opts.fast') >= 0 && pmSrc.indexOf('if (!fast) drawCoast') >= 0 && pmSrc.indexOf('if (!fast && detail > 0.45 && cols * rows <= 25000)') >= 0, 'pixel-map：fast 快速帧（跳过海岸线 / 等高线 / 地形 / 文字）+ 等高线分档限规模')
 ok(pmSrc.indexOf('drawVectorTerrain') >= 0 && pmSrc.indexOf('vectorMountain') >= 0 && pmSrc.indexOf('vectorTree') >= 0 && pmSrc.indexOf('vectorWindmill') >= 0, '高倍地形切矢量线稿')
 ok(pmSrc.indexOf('contourAtLevel') >= 0 && pmSrc.indexOf('cb = cell / s') >= 0, '登山线按屏幕逻辑像素恒定采样 + marching squares 矢量等高线')
 ok(pmSrc.indexOf('const detail = getDetailLevel(s)') >= 0, 'paintWorld / paintTopo 使用 getDetailLevel')
