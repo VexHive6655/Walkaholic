@@ -201,6 +201,7 @@ ok(mjs.indexOf('onTouchStart') >= 0 && mjs.indexOf('onTouchMove') >= 0 && mjs.in
 ok(mjs.indexOf('zoomAt(') >= 0 && mjs.indexOf('cam.pan(') >= 0, '调用 camera.zoomAt / pan')
 ok(mjs.indexOf('onResetView') >= 0 && mjs.indexOf('mapCam.reset()') >= 0, '重置视角')
 ok(mjs.indexOf('startAnim') >= 0 && mjs.indexOf('stopAnim') >= 0 && mjs.indexOf('onHide') >= 0, '动效循环 + 页面隐藏时停止')
+ok(mjs.indexOf('requestPaint') >= 0 && mjs.indexOf('flushPaint') >= 0 && mjs.indexOf('that._animTimer = setTimeout(tick, interval)') >= 0 && mjs.indexOf('setInterval(') < 0, '手势重绘节流（80ms 合并）+ 动画改用 setTimeout 自适应降速（放大时放慢，防卡死主线程）')
 ok(mjs.indexOf('cam: this.mapCam') >= 0 && mjs.indexOf('tick: this._tick') >= 0 && mjs.indexOf('cache: this._mapCache') >= 0, 'paintMap 传入 cam / tick / 地形缓存')
 ok(mjs.indexOf("img.src = '/images/map/pixel-world.png'") >= 0, '图源仍是 pixel-world.png（已重映射为明快色）')
 ok(mwx.indexOf('catchtouchmove="onTouchMove"') >= 0 && mwx.indexOf('bindtouchstart="onTouchStart"') >= 0 && mwx.indexOf('bindtouchend="onTouchEnd"') >= 0, 'canvas 绑定触摸事件')

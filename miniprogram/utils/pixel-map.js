@@ -847,20 +847,21 @@ function contourAtLevel(grid, cols, rows, level, xAt, yAt, ctx) {
       const R = edgePoint(e1, e2, level, x1, y0, x1, y1)
       const B = edgePoint(e3, e2, level, x0, y1, x1, y1)
       const L = edgePoint(e0, e3, level, x0, y0, x0, y1)
-      const seg = []
       switch (c) {
-        case 1: case 14: seg.push([L, T]); break
-        case 2: case 13: seg.push([T, R]); break
-        case 3: case 12: seg.push([L, R]); break
-        case 4: case 11: seg.push([R, B]); break
-        case 6: case 9: seg.push([T, B]); break
-        case 7: case 8: seg.push([L, B]); break
-        case 5: seg.push([L, T], [R, B]); break
-        case 10: seg.push([T, R], [B, L]); break
-      }
-      for (let k = 0; k < seg.length; k++) {
-        ctx.moveTo(seg[k][0][0], seg[k][0][1])
-        ctx.lineTo(seg[k][1][0], seg[k][1][1])
+        case 1: case 14: ctx.moveTo(L[0], L[1]); ctx.lineTo(T[0], T[1]); break
+        case 2: case 13: ctx.moveTo(T[0], T[1]); ctx.lineTo(R[0], R[1]); break
+        case 3: case 12: ctx.moveTo(L[0], L[1]); ctx.lineTo(R[0], R[1]); break
+        case 4: case 11: ctx.moveTo(R[0], R[1]); ctx.lineTo(B[0], B[1]); break
+        case 6: case 9: ctx.moveTo(T[0], T[1]); ctx.lineTo(B[0], B[1]); break
+        case 7: case 8: ctx.moveTo(L[0], L[1]); ctx.lineTo(B[0], B[1]); break
+        case 5:
+          ctx.moveTo(L[0], L[1]); ctx.lineTo(T[0], T[1])
+          ctx.moveTo(R[0], R[1]); ctx.lineTo(B[0], B[1])
+          break
+        case 10:
+          ctx.moveTo(T[0], T[1]); ctx.lineTo(R[0], R[1])
+          ctx.moveTo(B[0], B[1]); ctx.lineTo(L[0], L[1])
+          break
       }
     }
   }
@@ -874,7 +875,7 @@ function paintTopo(ctx, opts) {
   const tick = opts.tick || 0
   const detail = getDetailLevel(s)
   const seed = 7 + String(route.id).split('').reduce(function (n, c) { return n + c.charCodeAt(0) }, 0) % 997
-  const cell = Math.max(3, Math.round(W / 110)) // 屏幕上的“逻辑像素”边长（不随缩放变大；比之前略大，性能更稳）
+  const cell = Math.max(4, Math.round(W / 90)) // 屏幕上的“逻辑像素”边长（不随缩放变大；4px 起步，移动端更稳）
   const colors = ['#5c8d52', '#6c9c5c', '#78a665', '#84b070', '#92bf78', '#a1cc87',
     '#8e949c', '#99a4ac', '#aeb8be', '#c6d6d8', '#dfe8ea', '#f2f5f7']
 

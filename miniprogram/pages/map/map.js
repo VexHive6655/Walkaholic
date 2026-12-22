@@ -95,6 +95,10 @@ Page({
 
   onUnload() {
     this.stopAnim()
+    if (this._paintTimer) {
+      clearTimeout(this._paintTimer)
+      this._paintTimer = null
+    }
     if (wx.offWindowResize && this._onWindowResize) wx.offWindowResize(this._onWindowResize)
   },
 
@@ -111,23 +115,50 @@ Page({
     this.startAnim()
   },
 
-  // 画面动效：浪花 / 风车 / 呼吸光标 / 白云（登山等高线底图保持静态，只在手势时重绘）
+  // 画面动效：浪花 / 风车 / 呼吸光标 / 白云（登山等高线底图保持静态）
+  // 用 setTimeout 链而不是固定 setInterval：放大（矢量细节多）时自动放慢，避免长时间占用主线程
   startAnim() {
     if (this._animTimer) return
     const that = this
-    this._animTimer = setInterval(function () {
+    const tick = function () {
+      that._animTimer = null
       const st = that._mapData
-      if (!st || !st.route || st.route.cat === 'mountain') return
-      that._tick = (that._tick || 0) + 1
-      that.paintMap()
-    }, 130)
+      if (!st || !st.route) return
+      if (st.route.cat !== 'mountain') {
+        that._tick = (that._tick || 0) + 1
+        that.paintMap()
+      }
+      const s = that.mapCam ? that.mapCam.scale : 1
+      const interval = st.route.cat === 'mountain' ? 260 : (130 + Math.round(110 * pixelMap.getDetailLevel(s)))
+      that._animTimer = setTimeout(tick, interval)
+    }
+    this._animTimer = setTimeout(tick, 130)
   },
 
   stopAnim() {
     if (this._animTimer) {
-      clearInterval(this._animTimer)
+      clearTimeout(this._animTimer)
       this._animTimer = null
     }
+  },
+
+  // 手势重绘节流：触摸移动很密（每秒几十次），每次重绘都做等高线采样会卡住主线程。
+  // 统一用 requestPaint 合并到最多约 80ms 一次；松手时 flushPaint 立即补最后一帧。
+  requestPaint() {
+    if (this._paintTimer) return
+    const that = this
+    this._paintTimer = setTimeout(function () {
+      that._paintTimer = null
+      that.paintMap()
+    }, 80)
+  },
+
+  flushPaint() {
+    if (this._paintTimer) {
+      clearTimeout(this._paintTimer)
+      this._paintTimer = null
+    }
+    this.paintMap()
   },
 
   // ---------- 高精细度像素地图 canvas ----------
@@ -381,7 +412,7 @@ Page({
       if (!isFinite(x) || !isFinite(y)) return
       cam.pan(x - this._lastTouch.x, y - this._lastTouch.y)
       this._lastTouch = { x: x, y: y }
-      this.paintMap()
+      this.requestPaint()
     } else if (t.length >= 2) {
       const dist = this.touchDist(t)
       if (this._lastPinch > 0 && dist > 0 && isFinite(dist)) {
@@ -389,7 +420,7 @@ Page({
         const midX = ((this.txOf(t[0]) + this.txOf(t[1])) / 2) - rect.left
         const midY = ((this.tyOf(t[0]) + this.tyOf(t[1])) / 2) - rect.top
         if (isFinite(midX) && isFinite(midY)) cam.zoomAt(dist / this._lastPinch, midX, midY)
-        this.paintMap()
+        this.requestPaint()
       }
       this._lastPinch = dist
       this._lastTouch = null
@@ -405,6 +436,8 @@ Page({
       this._lastTouch = null
       this._lastPinch = 0
     }
+    // 松手 / 抬手补最后一帧
+    if (this._paintTimer) this.flushPaint()
   },
 
   onResetView() {
